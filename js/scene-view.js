@@ -24,7 +24,8 @@ window.SceneView = (() => {
   /* ---------- friendly names ---------- */
   const FOH_BUS = { 1: 'Band', 3: 'Drums', 5: 'Parallel drums', 6: 'Vocals', 7: 'Room', 9: 'Misc (to the stream)', 10: 'Talkback', 11: 'FX', 13: 'Instrument reverb', 14: 'Vocal reverb', 15: 'Vocal delay', 16: 'Drum reverb' };
   const MON_BUS = { 2: 'Joji in-ear', 4: 'Visuals P2', 5: 'Red in-ear', 6: 'Green in-ear', 7: 'Blue in-ear', 8: 'Yellow in-ear', 9: 'Misc (P16 ch 16)', 10: 'Talkback (P16 ch 15)', 11: 'Wedge L', 12: 'Wedge R', 13: 'Drum ears (P16 ch 12)' };
-  const DCA = { 'Vx Rvrb': 'Vocal reverb', 'Vx Delay': 'Vocal delay', 'Prl Drums': 'Parallel drums' };
+  // DCA 7 is labeled Aux on the console but controls the drum reverb.
+  const DCA = { 'Vx Rvrb': 'Vocal reverb', 'Vx Delay': 'Vocal delay', 'Prl Drums': 'Parallel drums', Aux: 'Drum reverb' };
   const FX = { DES2: 'de-esser', LIM: 'limiter', HALL: 'hall reverb', PLAT: 'plate reverb', 'D/RV': 'delay and reverb', VRM: 'vintage room', P1A: 'Pultec-style EQ', GEQ: 'graphic EQ' };
   const SNAP = { English: 'English Worship', Malayalam: 'Malayalam' };
 
@@ -38,7 +39,7 @@ window.SceneView = (() => {
   for (const [id, s] of Object.entries(STOPS)) {
     if (s.kind !== 'source' || !s.ch) continue;
     if (s.parts) s.parts.forEach(p => p.ch.forEach(c => { chLabel[c] = p.label; }));
-    else s.ch.forEach((c, i) => { chLabel[c] = s.ch.length === 2 ? `${s.label} ${'LR'[i]}` : s.label; });
+    else s.ch.forEach((c, i) => { chLabel[c] = s.ch.length === 2 ? `${s.label} ${'LR'[i]}` : s.ch.length > 2 ? `${s.label.replace(/ \d.*$/, '')} ${i + 1}` : s.label; });
   }
 
   /* ---------- small building blocks ---------- */
@@ -179,6 +180,9 @@ window.SceneView = (() => {
     }
     sec.appendChild(h('h4', null, same ? `FOH X32, channels ${chs[0]} and ${chs[1]}` : `FOH X32, channel ${c}`));
     sec.appendChild(fohRows(c));
+    const open = h('button', 'mixer-link', `See channel ${c} in the mixer: EQ curve, gate and compressor ›`);
+    open.addEventListener('click', () => openInMixer(c));
+    sec.appendChild(open);
     const w = wavesBlock(c);
     if (w) sec.appendChild(w);
     // Monitor channel 7 carries the booth talkback, not the stage input on 7.
@@ -195,7 +199,8 @@ window.SceneView = (() => {
       const ms = (sr.bufferSamples / sr.sampleRate * 1000).toFixed(2);
       sec.appendChild(rows([
         ['Audio', `${sr.sampleRate / 1000} kHz, ${sr.bufferSamples}-sample buffer (about ${ms} ms each way through the computer)`],
-        ['In use', 'Racks 1–2 for the livestream, racks 8–16 for the wireless mics, Joji and the four vocals'],
+        ['In use', 'Rack 1 for the livestream, racks 8–16 for the wireless mics, Joji and the four vocals'],
+        ['Routing', 'Out of the X32 after the preamps through User Out to the USB card, and back through User In'],
         ['Snapshots', list(sr.snapshots)]
       ]));
       const ul = h('ul', 'racks');
@@ -208,7 +213,7 @@ window.SceneView = (() => {
         ul.appendChild(li);
       });
       sec.appendChild(ul);
-      sec.appendChild(h('p', 'scene-note', `Plugins active in the ${SNAP[state.service]} snapshot.`));
+      sec.appendChild(h('p', 'scene-note', `Plugins active in the ${SNAP[state.service]} snapshot. Vocal tuning (Tune RT) is no longer used.`));
     },
     stream(sec) {
       const f = fohScene();
@@ -288,7 +293,7 @@ window.SceneView = (() => {
       case 'c-eq': return `On for ${chans.filter(([, c]) => c.eq.on).length} of 32 channels. Mostly cuts: the mud around 200–300 Hz on vocals and keys.`;
       case 'c-comp': return onFor(c => c.comp.on) + (state.waves ? ' The four vocals are compressed in SuperRack instead.' : '');
       case 'c-ins': return state.waves
-        ? `With Waves: channels ${f.fromSuperRack[0]}–${f.fromSuperRack[f.fromSuperRack.length - 1]} (wireless mics, Joji and the four vocals) come back from SuperRack, and the livestream matrix is inserted out to SuperRack racks 1–2.`
+        ? `With Waves: channels ${f.fromSuperRack[0]}–${f.fromSuperRack[f.fromSuperRack.length - 1]} (wireless mics, Joji and the four vocals) come back from SuperRack, and the livestream matrix is inserted out to SuperRack rack 1.`
         : 'Without Waves: no SuperRack. The X32\'s own de-esser sits on two vocals, and its limiter on the livestream matrix.';
       case 'c-fad': return `DCAs: ${list(Object.values(f.dca).map(n => DCA[n] || n))}.`;
       case 'c-bus': return 'Subgroups: Band, Drums, Parallel drums, Vocals, Room. Plus Misc (speaking mics to the stream), Talkback, and four effect sends.';
@@ -297,5 +302,10 @@ window.SceneView = (() => {
     }
   }
 
-  return { forStop, consoleOurs, state, available: !!S };
+  // Lets the mixer view share the same Waves and service switches.
+  const setState = patch => { Object.assign(state, patch); save(); };
+  // A button in each input's panel that opens that channel in the mixer view.
+  const openInMixer = c => window.dispatchEvent(new CustomEvent('open-mixer', { detail: { channel: c } }));
+
+  return { forStop, consoleOurs, state, setState, openInMixer, chLabel, available: !!S };
 })();

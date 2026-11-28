@@ -129,8 +129,16 @@ window.SCENES = {
   "channels": {
    "1": {
     "comp": {
+     "attackMs": 2.0,
+     "detect": "PEAK",
+     "holdMs": 10.0,
+     "knee": 1.0,
+     "makeupDb": 0.0,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": true,
      "ratio": 3.0,
+     "releaseMs": 151.0,
      "thresholdDb": -23.5
     },
     "dca": [],
@@ -163,25 +171,46 @@ window.SCENES = {
      ],
      "on": true
     },
+    "fader": {
+     "db": -1.6,
+     "on": true,
+     "pan": 0.0
+    },
     "gainDb": 38.5,
     "gate": {
+     "attackMs": 1.0,
+     "holdMs": 502.0,
+     "mode": "GATE",
      "on": true,
+     "rangeDb": 60.0,
+     "releaseMs": 983.0,
      "thresholdDb": -32.5
     },
     "lowCut": {
      "hz": 117,
-     "on": true
+     "on": true,
+     "slope": 24
     },
     "phantom": true,
+    "polarityInvert": false,
     "sends": {
      "10": -0.5
     },
-    "toMain": false
+    "toMain": false,
+    "trimDb": 0.0
    },
    "2": {
     "comp": {
+     "attackMs": 10.0,
+     "detect": "PEAK",
+     "holdMs": 10.0,
+     "knee": 1.0,
+     "makeupDb": 0.0,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": true,
      "ratio": 3.0,
+     "releaseMs": 151.0,
      "thresholdDb": -17.5
     },
     "dca": [],
@@ -214,25 +243,46 @@ window.SCENES = {
      ],
      "on": true
     },
+    "fader": {
+     "db": -0.2,
+     "on": true,
+     "pan": 0.0
+    },
     "gainDb": 48.5,
     "gate": {
+     "attackMs": 1.0,
+     "holdMs": 502.0,
+     "mode": "GATE",
      "on": true,
+     "rangeDb": 60.0,
+     "releaseMs": 983.0,
      "thresholdDb": -37.5
     },
     "lowCut": {
      "hz": 117,
-     "on": true
+     "on": true,
+     "slope": 24
     },
     "phantom": true,
+    "polarityInvert": false,
     "sends": {
      "10": 0.0
     },
-    "toMain": false
+    "toMain": false,
+    "trimDb": 0.0
    },
    "3": {
     "comp": {
+     "attackMs": 10.0,
+     "detect": "PEAK",
+     "holdMs": 10.0,
+     "knee": 1.0,
+     "makeupDb": 0.0,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": true,
      "ratio": 3.0,
+     "releaseMs": 151.0,
      "thresholdDb": -28.0
     },
     "dca": [],
@@ -265,25 +315,46 @@ window.SCENES = {
      ],
      "on": true
     },
+    "fader": {
+     "db": 0.3,
+     "on": false,
+     "pan": 0.0
+    },
     "gainDb": 40.0,
     "gate": {
+     "attackMs": 7.0,
+     "holdMs": 502.0,
+     "mode": "GATE",
      "on": true,
+     "rangeDb": 60.0,
+     "releaseMs": 1201.0,
      "thresholdDb": -36.0
     },
     "lowCut": {
      "hz": 104,
-     "on": true
+     "on": true,
+     "slope": 24
     },
     "phantom": false,
+    "polarityInvert": false,
     "sends": {
      "10": 0.5
     },
-    "toMain": false
+    "toMain": false,
+    "trimDb": 0.0
    },
    "4": {
     "comp": {
+     "attackMs": 10.0,
+     "detect": "PEAK",
+     "holdMs": 10.0,
+     "knee": 1.0,
+     "makeupDb": 0.0,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": false,
      "ratio": 3.0,
+     "releaseMs": 151.0,
      "thresholdDb": 0.0
     },
     "dca": [],
@@ -292,6 +363,12 @@ window.SCENES = {
       {
        "db": -3.0,
        "hz": 109,
+       "q": 2.0,
+       "type": "PEQ"
+      },
+      {
+       "db": 0.0,
+       "hz": 497,
        "q": 2.0,
        "type": "PEQ"
       },
@@ -310,28 +387,67 @@ window.SCENES = {
      ],
      "on": false
     },
+    "fader": {
+     "db": -0.8,
+     "on": false,
+     "pan": 0.0
+    },
     "gainDb": 25.5,
     "gate": {
+     "attackMs": 1.0,
+     "holdMs": 502.0,
+     "mode": "GATE",
      "on": false,
+     "rangeDb": 60.0,
+     "releaseMs": 983.0,
      "thresholdDb": -80.0
     },
     "lowCut": {
      "hz": 92,
-     "on": false
+     "on": false,
+     "slope": 24
     },
     "phantom": false,
+    "polarityInvert": false,
     "sends": {},
-    "toMain": false
+    "toMain": false,
+    "trimDb": 0.0
    },
    "5": {
     "comp": {
+     "attackMs": 10.0,
+     "detect": "PEAK",
+     "holdMs": 10.0,
+     "knee": 1.0,
+     "makeupDb": 0.0,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": false,
      "ratio": 2.5,
+     "releaseMs": 151.0,
      "thresholdDb": -20.0
     },
     "dca": [],
     "eq": {
      "bands": [
+      {
+       "db": 0.0,
+       "hz": 125,
+       "q": 2.0,
+       "type": "PEQ"
+      },
+      {
+       "db": 0.0,
+       "hz": 497,
+       "q": 2.0,
+       "type": "PEQ"
+      },
+      {
+       "db": 0.0,
+       "hz": 1970,
+       "q": 2.0,
+       "type": "PEQ"
+      },
       {
        "db": 0.0,
        "hz": 3680,
@@ -341,30 +457,69 @@ window.SCENES = {
      ],
      "on": true
     },
+    "fader": {
+     "db": -1.0,
+     "on": true,
+     "pan": -100.0
+    },
     "gainDb": 33.5,
     "gate": {
+     "attackMs": 1.0,
+     "holdMs": 502.0,
+     "mode": "GATE",
      "on": false,
+     "rangeDb": 40.0,
+     "releaseMs": 983.0,
      "thresholdDb": -50.5
     },
     "lowCut": {
      "hz": 263,
-     "on": true
+     "on": true,
+     "slope": 24
     },
     "phantom": true,
+    "polarityInvert": false,
     "sends": {
      "7": "group"
     },
-    "toMain": false
+    "toMain": false,
+    "trimDb": 0.0
    },
    "6": {
     "comp": {
+     "attackMs": 10.0,
+     "detect": "PEAK",
+     "holdMs": 10.0,
+     "knee": 1.0,
+     "makeupDb": 0.0,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": false,
      "ratio": 2.5,
+     "releaseMs": 151.0,
      "thresholdDb": -20.0
     },
     "dca": [],
     "eq": {
      "bands": [
+      {
+       "db": 0.0,
+       "hz": 125,
+       "q": 2.0,
+       "type": "PEQ"
+      },
+      {
+       "db": 0.0,
+       "hz": 497,
+       "q": 2.0,
+       "type": "PEQ"
+      },
+      {
+       "db": 0.0,
+       "hz": 1970,
+       "q": 2.0,
+       "type": "PEQ"
+      },
       {
        "db": 0.0,
        "hz": 3680,
@@ -374,25 +529,46 @@ window.SCENES = {
      ],
      "on": true
     },
+    "fader": {
+     "db": -1.0,
+     "on": true,
+     "pan": 100.0
+    },
     "gainDb": 33.5,
     "gate": {
+     "attackMs": 1.0,
+     "holdMs": 502.0,
+     "mode": "GATE",
      "on": false,
+     "rangeDb": 40.0,
+     "releaseMs": 983.0,
      "thresholdDb": -50.5
     },
     "lowCut": {
      "hz": 263,
-     "on": true
+     "on": true,
+     "slope": 24
     },
     "phantom": true,
+    "polarityInvert": false,
     "sends": {
      "7": "group"
     },
-    "toMain": false
+    "toMain": false,
+    "trimDb": 0.0
    },
    "7": {
     "comp": {
+     "attackMs": 10.0,
+     "detect": "PEAK",
+     "holdMs": 10.0,
+     "knee": 1.0,
+     "makeupDb": 0.0,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": false,
      "ratio": 3.0,
+     "releaseMs": 151.0,
      "thresholdDb": -23.5
     },
     "dca": [],
@@ -425,25 +601,46 @@ window.SCENES = {
      ],
      "on": false
     },
+    "fader": {
+     "db": -4.2,
+     "on": false,
+     "pan": 0.0
+    },
     "gainDb": 26.0,
     "gate": {
+     "attackMs": 1.0,
+     "holdMs": 502.0,
+     "mode": "GATE",
      "on": false,
+     "rangeDb": 60.0,
+     "releaseMs": 983.0,
      "thresholdDb": -42.0
     },
     "lowCut": {
      "hz": 117,
-     "on": false
+     "on": false,
+     "slope": 24
     },
     "phantom": false,
+    "polarityInvert": false,
     "sends": {
      "1": "group"
     },
-    "toMain": false
+    "toMain": false,
+    "trimDb": 0.0
    },
    "8": {
     "comp": {
+     "attackMs": 12.0,
+     "detect": "RMS",
+     "holdMs": 10.0,
+     "knee": 2.0,
+     "makeupDb": 6.0,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": true,
      "ratio": 7.0,
+     "releaseMs": 151.0,
      "thresholdDb": -28.5
     },
     "dca": [
@@ -478,25 +675,46 @@ window.SCENES = {
      ],
      "on": true
     },
+    "fader": {
+     "db": -0.5,
+     "on": false,
+     "pan": 0.0
+    },
     "gainDb": 29.0,
     "gate": {
+     "attackMs": 1.0,
+     "holdMs": 502.0,
+     "mode": "GATE",
      "on": true,
+     "rangeDb": 17.0,
+     "releaseMs": 1468.0,
      "thresholdDb": -57.0
     },
     "lowCut": {
      "hz": 201,
-     "on": true
+     "on": true,
+     "slope": 24
     },
     "phantom": false,
+    "polarityInvert": false,
     "sends": {
      "9": 0.5
     },
-    "toMain": true
+    "toMain": true,
+    "trimDb": 0.0
    },
    "9": {
     "comp": {
+     "attackMs": 7.0,
+     "detect": "PEAK",
+     "holdMs": 10.0,
+     "knee": 3.0,
+     "makeupDb": 3.0,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": true,
      "ratio": 4.0,
+     "releaseMs": 151.0,
      "thresholdDb": -26.5
     },
     "dca": [
@@ -531,25 +749,46 @@ window.SCENES = {
      ],
      "on": true
     },
+    "fader": {
+     "db": -0.5,
+     "on": false,
+     "pan": 0.0
+    },
     "gainDb": 28.5,
     "gate": {
+     "attackMs": 1.0,
+     "holdMs": 502.0,
+     "mode": "GATE",
      "on": true,
+     "rangeDb": 15.0,
+     "releaseMs": 983.0,
      "thresholdDb": -56.5
     },
     "lowCut": {
      "hz": 184,
-     "on": true
+     "on": true,
+     "slope": 24
     },
     "phantom": false,
+    "polarityInvert": false,
     "sends": {
      "9": 0.3
     },
-    "toMain": true
+    "toMain": true,
+    "trimDb": 0.0
    },
    "10": {
     "comp": {
+     "attackMs": 5.0,
+     "detect": "RMS",
+     "holdMs": 10.0,
+     "knee": 2.0,
+     "makeupDb": 3.5,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": true,
      "ratio": 4.0,
+     "releaseMs": 151.0,
      "thresholdDb": -23.5
     },
     "dca": [
@@ -584,25 +823,46 @@ window.SCENES = {
      ],
      "on": true
     },
+    "fader": {
+     "db": 1.9,
+     "on": false,
+     "pan": 0.0
+    },
     "gainDb": 25.5,
     "gate": {
+     "attackMs": 15.0,
+     "holdMs": 282.0,
+     "mode": "GATE",
      "on": true,
+     "rangeDb": 12.0,
+     "releaseMs": 919.0,
      "thresholdDb": -53.0
     },
     "lowCut": {
      "hz": 201,
-     "on": true
+     "on": true,
+     "slope": 24
     },
     "phantom": false,
+    "polarityInvert": false,
     "sends": {
      "9": 0.0
     },
-    "toMain": true
+    "toMain": true,
+    "trimDb": 0.0
    },
    "11": {
     "comp": {
+     "attackMs": 30.0,
+     "detect": "PEAK",
+     "holdMs": 10.0,
+     "knee": 3.0,
+     "makeupDb": 6.0,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": true,
      "ratio": 7.0,
+     "releaseMs": 151.0,
      "thresholdDb": -33.5
     },
     "dca": [
@@ -637,25 +897,46 @@ window.SCENES = {
      ],
      "on": true
     },
+    "fader": {
+     "db": null,
+     "on": false,
+     "pan": 0.0
+    },
     "gainDb": 28.0,
     "gate": {
+     "attackMs": 40.0,
+     "holdMs": 502.0,
+     "mode": "GATE",
      "on": true,
+     "rangeDb": 30.0,
+     "releaseMs": 2192.0,
      "thresholdDb": -50.5
     },
     "lowCut": {
      "hz": 201,
-     "on": true
+     "on": true,
+     "slope": 24
     },
     "phantom": false,
+    "polarityInvert": false,
     "sends": {
      "9": 1.3
     },
-    "toMain": true
+    "toMain": true,
+    "trimDb": 0.0
    },
    "12": {
     "comp": {
+     "attackMs": 9.0,
+     "detect": "PEAK",
+     "holdMs": 3.17,
+     "knee": 1.0,
+     "makeupDb": 4.5,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": true,
      "ratio": 3.0,
+     "releaseMs": 151.0,
      "thresholdDb": -26.0
     },
     "dca": [
@@ -690,27 +971,48 @@ window.SCENES = {
      ],
      "on": true
     },
+    "fader": {
+     "db": -7.5,
+     "on": false,
+     "pan": 0.0
+    },
     "gainDb": 32.5,
     "gate": {
+     "attackMs": 1.0,
+     "holdMs": 502.0,
+     "mode": "GATE",
      "on": true,
+     "rangeDb": 60.0,
+     "releaseMs": 983.0,
      "thresholdDb": -51.5
     },
     "lowCut": {
      "hz": 132,
-     "on": true
+     "on": true,
+     "slope": 24
     },
     "phantom": false,
+    "polarityInvert": false,
     "sends": {
      "6": "group",
      "14": 0.5,
      "15": 4.3
     },
-    "toMain": false
+    "toMain": false,
+    "trimDb": 0.0
    },
    "13": {
     "comp": {
+     "attackMs": 7.0,
+     "detect": "PEAK",
+     "holdMs": 10.0,
+     "knee": 2.0,
+     "makeupDb": 6.0,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": true,
      "ratio": 4.0,
+     "releaseMs": 151.0,
      "thresholdDb": -25.5
     },
     "dca": [
@@ -735,32 +1037,59 @@ window.SCENES = {
        "hz": 6850,
        "q": 1.9,
        "type": "PEQ"
+      },
+      {
+       "db": 0.0,
+       "hz": 15700,
+       "q": 2.0,
+       "type": "HShv"
       }
      ],
      "on": true
     },
+    "fader": {
+     "db": 3.5,
+     "on": false,
+     "pan": 0.0
+    },
     "gainDb": 38.0,
     "gate": {
+     "attackMs": 1.0,
+     "holdMs": 502.0,
+     "mode": "GATE",
      "on": true,
+     "rangeDb": 60.0,
+     "releaseMs": 983.0,
      "thresholdDb": -50.0
     },
     "insert": "FX6L",
     "lowCut": {
      "hz": 168,
-     "on": true
+     "on": true,
+     "slope": 24
     },
     "phantom": false,
+    "polarityInvert": false,
     "sends": {
      "6": "group",
      "14": 0.3,
      "15": 0.5
     },
-    "toMain": false
+    "toMain": false,
+    "trimDb": 0.0
    },
    "14": {
     "comp": {
+     "attackMs": 15.0,
+     "detect": "PEAK",
+     "holdMs": 10.0,
+     "knee": 1.0,
+     "makeupDb": 6.0,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": true,
      "ratio": 4.0,
+     "releaseMs": 258.0,
      "thresholdDb": -30.5
     },
     "dca": [
@@ -795,27 +1124,48 @@ window.SCENES = {
      ],
      "on": true
     },
+    "fader": {
+     "db": -6.8,
+     "on": false,
+     "pan": 0.0
+    },
     "gainDb": 38.0,
     "gate": {
+     "attackMs": 1.0,
+     "holdMs": 502.0,
+     "mode": "GATE",
      "on": true,
+     "rangeDb": 60.0,
+     "releaseMs": 983.0,
      "thresholdDb": -56.0
     },
     "lowCut": {
      "hz": 153,
-     "on": true
+     "on": true,
+     "slope": 24
     },
     "phantom": false,
+    "polarityInvert": false,
     "sends": {
      "6": "group",
      "14": 4.3,
      "15": 0.8
     },
-    "toMain": false
+    "toMain": false,
+    "trimDb": 0.0
    },
    "15": {
     "comp": {
+     "attackMs": 15.0,
+     "detect": "PEAK",
+     "holdMs": 10.0,
+     "knee": 1.0,
+     "makeupDb": 7.0,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": true,
      "ratio": 4.0,
+     "releaseMs": 258.0,
      "thresholdDb": -24.5
     },
     "dca": [
@@ -850,27 +1200,48 @@ window.SCENES = {
      ],
      "on": true
     },
+    "fader": {
+     "db": -2.7,
+     "on": false,
+     "pan": 0.0
+    },
     "gainDb": 38.0,
     "gate": {
+     "attackMs": 1.0,
+     "holdMs": 502.0,
+     "mode": "GATE",
      "on": true,
+     "rangeDb": 60.0,
+     "releaseMs": 983.0,
      "thresholdDb": -55.0
     },
     "lowCut": {
      "hz": 163,
-     "on": true
+     "on": true,
+     "slope": 24
     },
     "phantom": false,
+    "polarityInvert": false,
     "sends": {
      "6": "group",
      "14": 4.3,
      "15": 0.8
     },
-    "toMain": false
+    "toMain": false,
+    "trimDb": 0.0
    },
    "16": {
     "comp": {
+     "attackMs": 15.0,
+     "detect": "PEAK",
+     "holdMs": 10.0,
+     "knee": 1.0,
+     "makeupDb": 6.0,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": true,
      "ratio": 5.0,
+     "releaseMs": 211.0,
      "thresholdDb": -29.5
     },
     "dca": [
@@ -905,28 +1276,49 @@ window.SCENES = {
      ],
      "on": true
     },
+    "fader": {
+     "db": -1.3,
+     "on": false,
+     "pan": 0.0
+    },
     "gainDb": 38.0,
     "gate": {
+     "attackMs": 1.0,
+     "holdMs": 502.0,
+     "mode": "GATE",
      "on": true,
+     "rangeDb": 60.0,
+     "releaseMs": 983.0,
      "thresholdDb": -47.5
     },
     "insert": "FX6R",
     "lowCut": {
      "hz": 163,
-     "on": true
+     "on": true,
+     "slope": 24
     },
     "phantom": false,
+    "polarityInvert": false,
     "sends": {
      "6": "group",
      "14": 0.5,
      "15": 0.0
     },
-    "toMain": false
+    "toMain": false,
+    "trimDb": 0.0
    },
    "17": {
     "comp": {
+     "attackMs": 5.0,
+     "detect": "PEAK",
+     "holdMs": 10.0,
+     "knee": 1.0,
+     "makeupDb": 5.0,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": true,
      "ratio": 4.0,
+     "releaseMs": 198.0,
      "thresholdDb": -22.5
     },
     "dca": [],
@@ -959,25 +1351,46 @@ window.SCENES = {
      ],
      "on": true
     },
+    "fader": {
+     "db": 1.3,
+     "on": false,
+     "pan": -40.0
+    },
     "gainDb": 20.0,
     "gate": {
+     "attackMs": 1.0,
+     "holdMs": 502.0,
+     "mode": "GATE",
      "on": false,
+     "rangeDb": 60.0,
+     "releaseMs": 983.0,
      "thresholdDb": -57.5
     },
     "lowCut": {
      "hz": 104,
-     "on": true
+     "on": true,
+     "slope": 24
     },
     "phantom": false,
+    "polarityInvert": false,
     "sends": {
      "1": "group"
     },
-    "toMain": false
+    "toMain": false,
+    "trimDb": 0.0
    },
    "18": {
     "comp": {
+     "attackMs": 5.0,
+     "detect": "PEAK",
+     "holdMs": 10.0,
+     "knee": 1.0,
+     "makeupDb": 5.0,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": true,
      "ratio": 4.0,
+     "releaseMs": 198.0,
      "thresholdDb": -22.5
     },
     "dca": [],
@@ -1010,25 +1423,46 @@ window.SCENES = {
      ],
      "on": true
     },
+    "fader": {
+     "db": 1.3,
+     "on": false,
+     "pan": 40.0
+    },
     "gainDb": 20.0,
     "gate": {
+     "attackMs": 1.0,
+     "holdMs": 502.0,
+     "mode": "GATE",
      "on": false,
+     "rangeDb": 60.0,
+     "releaseMs": 983.0,
      "thresholdDb": -57.5
     },
     "lowCut": {
      "hz": 104,
-     "on": true
+     "on": true,
+     "slope": 24
     },
     "phantom": false,
+    "polarityInvert": false,
     "sends": {
      "1": "group"
     },
-    "toMain": false
+    "toMain": false,
+    "trimDb": 0.0
    },
    "19": {
     "comp": {
+     "attackMs": 10.0,
+     "detect": "PEAK",
+     "holdMs": 10.0,
+     "knee": 1.0,
+     "makeupDb": 3.5,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": true,
      "ratio": 4.0,
+     "releaseMs": 211.0,
      "thresholdDb": -16.5
     },
     "dca": [],
@@ -1061,25 +1495,46 @@ window.SCENES = {
      ],
      "on": true
     },
+    "fader": {
+     "db": -1.6,
+     "on": false,
+     "pan": -56.0
+    },
     "gainDb": 26.5,
     "gate": {
+     "attackMs": 1.0,
+     "holdMs": 502.0,
+     "mode": "GATE",
      "on": false,
+     "rangeDb": 60.0,
+     "releaseMs": 983.0,
      "thresholdDb": -80.0
     },
     "lowCut": {
      "hz": 136,
-     "on": true
+     "on": true,
+     "slope": 24
     },
     "phantom": false,
+    "polarityInvert": false,
     "sends": {
      "1": "group"
     },
-    "toMain": false
+    "toMain": false,
+    "trimDb": 0.0
    },
    "20": {
     "comp": {
+     "attackMs": 10.0,
+     "detect": "PEAK",
+     "holdMs": 10.0,
+     "knee": 1.0,
+     "makeupDb": 3.5,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": true,
      "ratio": 4.0,
+     "releaseMs": 211.0,
      "thresholdDb": -16.5
     },
     "dca": [],
@@ -1112,25 +1567,46 @@ window.SCENES = {
      ],
      "on": true
     },
+    "fader": {
+     "db": -1.6,
+     "on": false,
+     "pan": 56.0
+    },
     "gainDb": 26.5,
     "gate": {
+     "attackMs": 1.0,
+     "holdMs": 502.0,
+     "mode": "GATE",
      "on": false,
+     "rangeDb": 60.0,
+     "releaseMs": 983.0,
      "thresholdDb": -80.0
     },
     "lowCut": {
      "hz": 136,
-     "on": true
+     "on": true,
+     "slope": 24
     },
     "phantom": false,
+    "polarityInvert": false,
     "sends": {
      "1": "group"
     },
-    "toMain": false
+    "toMain": false,
+    "trimDb": 0.0
    },
    "21": {
     "comp": {
+     "attackMs": 20.0,
+     "detect": "PEAK",
+     "holdMs": 10.0,
+     "knee": 1.0,
+     "makeupDb": 3.0,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": true,
      "ratio": 4.0,
+     "releaseMs": 173.0,
      "thresholdDb": -16.0
     },
     "dca": [],
@@ -1163,25 +1639,46 @@ window.SCENES = {
      ],
      "on": true
     },
+    "fader": {
+     "db": -7.6,
+     "on": false,
+     "pan": -80.0
+    },
     "gainDb": 32.0,
     "gate": {
+     "attackMs": 1.0,
+     "holdMs": 502.0,
+     "mode": "GATE",
      "on": false,
+     "rangeDb": 60.0,
+     "releaseMs": 983.0,
      "thresholdDb": -46.0
     },
     "lowCut": {
      "hz": 168,
-     "on": true
+     "on": true,
+     "slope": 24
     },
     "phantom": false,
+    "polarityInvert": false,
     "sends": {
      "1": "group"
     },
-    "toMain": false
+    "toMain": false,
+    "trimDb": 0.0
    },
    "22": {
     "comp": {
+     "attackMs": 20.0,
+     "detect": "PEAK",
+     "holdMs": 10.0,
+     "knee": 1.0,
+     "makeupDb": 3.0,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": true,
      "ratio": 4.0,
+     "releaseMs": 173.0,
      "thresholdDb": -16.0
     },
     "dca": [],
@@ -1214,25 +1711,46 @@ window.SCENES = {
      ],
      "on": true
     },
+    "fader": {
+     "db": -7.6,
+     "on": false,
+     "pan": 80.0
+    },
     "gainDb": 32.0,
     "gate": {
+     "attackMs": 1.0,
+     "holdMs": 502.0,
+     "mode": "GATE",
      "on": false,
+     "rangeDb": 60.0,
+     "releaseMs": 983.0,
      "thresholdDb": -46.0
     },
     "lowCut": {
      "hz": 168,
-     "on": true
+     "on": true,
+     "slope": 24
     },
     "phantom": false,
+    "polarityInvert": false,
     "sends": {
      "1": "group"
     },
-    "toMain": false
+    "toMain": false,
+    "trimDb": 0.0
    },
    "23": {
     "comp": {
+     "attackMs": 25.0,
+     "detect": "PEAK",
+     "holdMs": 10.0,
+     "knee": 2.0,
+     "makeupDb": 3.5,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": true,
      "ratio": 4.0,
+     "releaseMs": 361.0,
      "thresholdDb": -18.0
     },
     "dca": [],
@@ -1265,25 +1783,46 @@ window.SCENES = {
      ],
      "on": true
     },
+    "fader": {
+     "db": 0.2,
+     "on": false,
+     "pan": 0.0
+    },
     "gainDb": 5.5,
     "gate": {
+     "attackMs": 10.0,
+     "holdMs": 502.0,
+     "mode": "EXP2",
      "on": false,
+     "rangeDb": 60.0,
+     "releaseMs": 983.0,
      "thresholdDb": -56.0
     },
     "lowCut": {
      "hz": 41,
-     "on": true
+     "on": true,
+     "slope": 24
     },
     "phantom": true,
+    "polarityInvert": false,
     "sends": {
      "1": "group"
     },
-    "toMain": false
+    "toMain": false,
+    "trimDb": 0.0
    },
    "24": {
     "comp": {
+     "attackMs": 30.0,
+     "detect": "PEAK",
+     "holdMs": 63.2,
+     "knee": 1.0,
+     "makeupDb": 6.0,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": true,
      "ratio": 7.0,
+     "releaseMs": 185.0,
      "thresholdDb": -23.0
     },
     "dca": [],
@@ -1316,26 +1855,47 @@ window.SCENES = {
      ],
      "on": true
     },
+    "fader": {
+     "db": 3.5,
+     "on": false,
+     "pan": 0.0
+    },
     "gainDb": 28.0,
     "gate": {
+     "attackMs": 1.0,
+     "holdMs": 4.48,
+     "mode": "GATE",
      "on": true,
+     "rangeDb": 60.0,
+     "releaseMs": 983.0,
      "thresholdDb": -56.5
     },
     "lowCut": {
      "hz": 40,
-     "on": true
+     "on": true,
+     "slope": 24
     },
     "phantom": true,
+    "polarityInvert": false,
     "sends": {
      "3": "group",
      "5": "group"
     },
-    "toMain": false
+    "toMain": false,
+    "trimDb": -4.3
    },
    "25": {
     "comp": {
+     "attackMs": 30.0,
+     "detect": "PEAK",
+     "holdMs": 79.6,
+     "knee": 1.0,
+     "makeupDb": 7.0,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": true,
      "ratio": 4.0,
+     "releaseMs": 173.0,
      "thresholdDb": -21.5
     },
     "dca": [],
@@ -1368,27 +1928,48 @@ window.SCENES = {
      ],
      "on": true
     },
+    "fader": {
+     "db": 3.0,
+     "on": false,
+     "pan": 0.0
+    },
     "gainDb": 9.5,
     "gate": {
+     "attackMs": 1.0,
+     "holdMs": 44.7,
+     "mode": "GATE",
      "on": false,
+     "rangeDb": 60.0,
+     "releaseMs": 538.0,
      "thresholdDb": -46.5
     },
     "lowCut": {
      "hz": 82,
-     "on": true
+     "on": true,
+     "slope": 24
     },
     "phantom": false,
+    "polarityInvert": false,
     "sends": {
      "3": "group",
      "5": "group",
      "16": 0.8
     },
-    "toMain": false
+    "toMain": false,
+    "trimDb": 0.0
    },
    "26": {
     "comp": {
+     "attackMs": 15.0,
+     "detect": "PEAK",
+     "holdMs": 79.6,
+     "knee": 1.0,
+     "makeupDb": 0.0,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": true,
      "ratio": 4.0,
+     "releaseMs": 151.0,
      "thresholdDb": -23.0
     },
     "dca": [],
@@ -1421,26 +2002,47 @@ window.SCENES = {
      ],
      "on": true
     },
+    "fader": {
+     "db": -4.8,
+     "on": false,
+     "pan": 0.0
+    },
     "gainDb": 15.5,
     "gate": {
+     "attackMs": 1.0,
+     "holdMs": 56.3,
+     "mode": "GATE",
      "on": false,
+     "rangeDb": 60.0,
+     "releaseMs": 295.0,
      "thresholdDb": -47.0
     },
     "lowCut": {
      "hz": 121,
-     "on": true
+     "on": true,
+     "slope": 24
     },
     "phantom": false,
+    "polarityInvert": true,
     "sends": {
      "3": "group",
      "5": "group"
     },
-    "toMain": false
+    "toMain": false,
+    "trimDb": 0.0
    },
    "27": {
     "comp": {
+     "attackMs": 30.0,
+     "detect": "PEAK",
+     "holdMs": 70.9,
+     "knee": 0.0,
+     "makeupDb": 3.0,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": true,
      "ratio": 4.0,
+     "releaseMs": 151.0,
      "thresholdDb": -16.5
     },
     "dca": [],
@@ -1473,27 +2075,48 @@ window.SCENES = {
      ],
      "on": true
     },
+    "fader": {
+     "db": 2.8,
+     "on": false,
+     "pan": 50.0
+    },
     "gainDb": 12.5,
     "gate": {
+     "attackMs": 1.0,
+     "holdMs": 79.6,
+     "mode": "GATE",
      "on": true,
+     "rangeDb": 60.0,
+     "releaseMs": 2343.0,
      "thresholdDb": -47.0
     },
     "lowCut": {
      "hz": 98,
-     "on": true
+     "on": true,
+     "slope": 24
     },
     "phantom": false,
+    "polarityInvert": false,
     "sends": {
      "3": "group",
      "5": "group",
      "16": 0.8
     },
-    "toMain": false
+    "toMain": false,
+    "trimDb": 0.0
    },
    "28": {
     "comp": {
+     "attackMs": 30.0,
+     "detect": "PEAK",
+     "holdMs": 79.6,
+     "knee": 0.0,
+     "makeupDb": 3.0,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": true,
      "ratio": 4.0,
+     "releaseMs": 49.0,
      "thresholdDb": -17.0
     },
     "dca": [],
@@ -1526,27 +2149,48 @@ window.SCENES = {
      ],
      "on": true
     },
+    "fader": {
+     "db": 3.6,
+     "on": false,
+     "pan": -50.0
+    },
     "gainDb": 15.5,
     "gate": {
+     "attackMs": 1.0,
+     "holdMs": 79.6,
+     "mode": "GATE",
      "on": true,
+     "rangeDb": 60.0,
+     "releaseMs": 162.0,
      "thresholdDb": -44.5
     },
     "lowCut": {
      "hz": 77,
-     "on": true
+     "on": true,
+     "slope": 24
     },
     "phantom": false,
+    "polarityInvert": false,
     "sends": {
      "3": "group",
      "5": "group",
      "16": 1.0
     },
-    "toMain": false
+    "toMain": false,
+    "trimDb": 0.0
    },
    "29": {
     "comp": {
+     "attackMs": 10.0,
+     "detect": "PEAK",
+     "holdMs": 1.59,
+     "knee": 0.0,
+     "makeupDb": 3.0,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": true,
      "ratio": 4.0,
+     "releaseMs": 101.0,
      "thresholdDb": -25.5
     },
     "dca": [],
@@ -1557,6 +2201,12 @@ window.SCENES = {
        "hz": 317,
        "q": 2.0,
        "type": "LShv"
+      },
+      {
+       "db": 0.0,
+       "hz": 611,
+       "q": 1.6,
+       "type": "PEQ"
       },
       {
        "db": -5.0,
@@ -1573,25 +2223,46 @@ window.SCENES = {
      ],
      "on": true
     },
+    "fader": {
+     "db": -1.4,
+     "on": false,
+     "pan": -80.0
+    },
     "gainDb": 11.0,
     "gate": {
+     "attackMs": 1.0,
+     "holdMs": 502.0,
+     "mode": "GATE",
      "on": true,
+     "rangeDb": 60.0,
+     "releaseMs": 983.0,
      "thresholdDb": -59.5
     },
     "lowCut": {
      "hz": 98,
-     "on": true
+     "on": true,
+     "slope": 24
     },
     "phantom": true,
+    "polarityInvert": false,
     "sends": {
      "3": "group"
     },
-    "toMain": false
+    "toMain": false,
+    "trimDb": 0.0
    },
    "30": {
     "comp": {
+     "attackMs": 10.0,
+     "detect": "PEAK",
+     "holdMs": 1.59,
+     "knee": 0.0,
+     "makeupDb": 3.0,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": true,
      "ratio": 4.0,
+     "releaseMs": 101.0,
      "thresholdDb": -25.5
     },
     "dca": [],
@@ -1602,6 +2273,12 @@ window.SCENES = {
        "hz": 317,
        "q": 2.0,
        "type": "LShv"
+      },
+      {
+       "db": 0.0,
+       "hz": 611,
+       "q": 1.6,
+       "type": "PEQ"
       },
       {
        "db": -5.0,
@@ -1618,34 +2295,67 @@ window.SCENES = {
      ],
      "on": true
     },
+    "fader": {
+     "db": -1.4,
+     "on": false,
+     "pan": 80.0
+    },
     "gainDb": 11.0,
     "gate": {
+     "attackMs": 1.0,
+     "holdMs": 502.0,
+     "mode": "GATE",
      "on": true,
+     "rangeDb": 60.0,
+     "releaseMs": 983.0,
      "thresholdDb": -59.5
     },
     "lowCut": {
      "hz": 98,
-     "on": true
+     "on": true,
+     "slope": 24
     },
     "phantom": true,
+    "polarityInvert": false,
     "sends": {
      "3": "group"
     },
-    "toMain": false
+    "toMain": false,
+    "trimDb": 0.0
    },
    "31": {
     "comp": {
+     "attackMs": 1.0,
+     "detect": "PEAK",
+     "holdMs": 10.0,
+     "knee": 1.0,
+     "makeupDb": 0.0,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": true,
      "ratio": 4.0,
+     "releaseMs": 198.0,
      "thresholdDb": -11.0
     },
     "dca": [],
     "eq": {
      "bands": [
       {
+       "db": 0.0,
+       "hz": 67,
+       "q": 1.3,
+       "type": "PEQ"
+      },
+      {
        "db": -5.0,
        "hz": 258,
        "q": 1.9,
+       "type": "PEQ"
+      },
+      {
+       "db": 0.0,
+       "hz": 1170,
+       "q": 0.9,
        "type": "PEQ"
       },
       {
@@ -1657,35 +2367,68 @@ window.SCENES = {
      ],
      "on": true
     },
+    "fader": {
+     "db": 1.0,
+     "on": false,
+     "pan": -90.0
+    },
     "gainDb": 25.0,
     "gate": {
+     "attackMs": 1.0,
+     "holdMs": 502.0,
+     "mode": "GATE",
      "on": false,
+     "rangeDb": 60.0,
+     "releaseMs": 983.0,
      "thresholdDb": -57.5
     },
     "lowCut": {
      "hz": 61,
-     "on": true
+     "on": true,
+     "slope": 24
     },
     "phantom": false,
+    "polarityInvert": false,
     "sends": {
      "1": "group",
      "13": -23.0
     },
-    "toMain": false
+    "toMain": false,
+    "trimDb": 0.0
    },
    "32": {
     "comp": {
+     "attackMs": 1.0,
+     "detect": "PEAK",
+     "holdMs": 10.0,
+     "knee": 1.0,
+     "makeupDb": 0.0,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": true,
      "ratio": 4.0,
+     "releaseMs": 198.0,
      "thresholdDb": -11.0
     },
     "dca": [],
     "eq": {
      "bands": [
       {
+       "db": 0.0,
+       "hz": 67,
+       "q": 1.3,
+       "type": "PEQ"
+      },
+      {
        "db": -5.0,
        "hz": 258,
        "q": 1.9,
+       "type": "PEQ"
+      },
+      {
+       "db": 0.0,
+       "hz": 1170,
+       "q": 0.9,
        "type": "PEQ"
       },
       {
@@ -1697,21 +2440,34 @@ window.SCENES = {
      ],
      "on": true
     },
+    "fader": {
+     "db": 1.0,
+     "on": false,
+     "pan": 90.0
+    },
     "gainDb": 25.0,
     "gate": {
+     "attackMs": 1.0,
+     "holdMs": 502.0,
+     "mode": "GATE",
      "on": false,
+     "rangeDb": 60.0,
+     "releaseMs": 983.0,
      "thresholdDb": -57.5
     },
     "lowCut": {
      "hz": 61,
-     "on": true
+     "on": true,
+     "slope": 24
     },
     "phantom": false,
+    "polarityInvert": false,
     "sends": {
      "1": "group",
      "13": -23.0
     },
-    "toMain": false
+    "toMain": false,
+    "trimDb": 0.0
    }
   },
   "dca": {
@@ -1769,6 +2525,136 @@ window.SCENES = {
    "14": "bus 12",
    "15": "matrix 1",
    "16": "matrix 2"
+  },
+  "patch": {
+   "routing": {
+    "AES50A": [
+     "AN1-8",
+     "AN9-16",
+     "AN17-24",
+     "AN25-32",
+     "AUX/TB",
+     "P169-16"
+    ],
+    "AES50B": [
+     "OUT1-8",
+     "OUT9-16",
+     "OUT1-8",
+     "OUT9-16",
+     "P161-8",
+     "P169-16"
+    ],
+    "CARD": [
+     "UOUT1-8",
+     "UOUT9-16",
+     "UOUT17-24",
+     "UOUT25-32"
+    ],
+    "IN": [
+     "AN1-8",
+     "AN9-16",
+     "AN17-24",
+     "AN25-32",
+     "AUX1-4"
+    ],
+    "OUT": [
+     "A9-12",
+     "OUT5-8",
+     "OUT9-12",
+     "OUT13-16"
+    ],
+    "PLAY": [
+     "CARD1-8",
+     "CARD9-16",
+     "CARD17-24",
+     "CARD25-32",
+     "AUX1-4"
+    ]
+   },
+   "userIn": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    136,
+    137,
+    138,
+    139,
+    140,
+    141,
+    142,
+    143,
+    144,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32
+   ],
+   "userOut": [
+    201,
+    202,
+    203,
+    204,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    71,
+    72,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
   }
  },
  "fohWaves": {
@@ -1899,8 +2785,16 @@ window.SCENES = {
   "channels": {
    "1": {
     "comp": {
+     "attackMs": 2.0,
+     "detect": "PEAK",
+     "holdMs": 10.0,
+     "knee": 1.0,
+     "makeupDb": 0.0,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": true,
      "ratio": 3.0,
+     "releaseMs": 151.0,
      "thresholdDb": -23.5
     },
     "dca": [],
@@ -1933,25 +2827,46 @@ window.SCENES = {
      ],
      "on": true
     },
+    "fader": {
+     "db": -1.6,
+     "on": true,
+     "pan": 0.0
+    },
     "gainDb": 38.5,
     "gate": {
+     "attackMs": 1.0,
+     "holdMs": 502.0,
+     "mode": "GATE",
      "on": true,
+     "rangeDb": 60.0,
+     "releaseMs": 983.0,
      "thresholdDb": -32.5
     },
     "lowCut": {
      "hz": 117,
-     "on": true
+     "on": true,
+     "slope": 24
     },
     "phantom": true,
+    "polarityInvert": false,
     "sends": {
      "10": -0.5
     },
-    "toMain": false
+    "toMain": false,
+    "trimDb": 0.0
    },
    "2": {
     "comp": {
+     "attackMs": 10.0,
+     "detect": "PEAK",
+     "holdMs": 10.0,
+     "knee": 1.0,
+     "makeupDb": 0.0,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": true,
      "ratio": 3.0,
+     "releaseMs": 151.0,
      "thresholdDb": -17.5
     },
     "dca": [],
@@ -1984,25 +2899,46 @@ window.SCENES = {
      ],
      "on": true
     },
+    "fader": {
+     "db": -0.2,
+     "on": true,
+     "pan": 0.0
+    },
     "gainDb": 48.5,
     "gate": {
+     "attackMs": 1.0,
+     "holdMs": 502.0,
+     "mode": "GATE",
      "on": true,
+     "rangeDb": 60.0,
+     "releaseMs": 983.0,
      "thresholdDb": -37.5
     },
     "lowCut": {
      "hz": 117,
-     "on": true
+     "on": true,
+     "slope": 24
     },
     "phantom": true,
+    "polarityInvert": false,
     "sends": {
      "10": 0.0
     },
-    "toMain": false
+    "toMain": false,
+    "trimDb": 0.0
    },
    "3": {
     "comp": {
+     "attackMs": 10.0,
+     "detect": "PEAK",
+     "holdMs": 10.0,
+     "knee": 1.0,
+     "makeupDb": 0.0,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": true,
      "ratio": 3.0,
+     "releaseMs": 151.0,
      "thresholdDb": -28.0
     },
     "dca": [],
@@ -2035,25 +2971,46 @@ window.SCENES = {
      ],
      "on": true
     },
+    "fader": {
+     "db": 0.3,
+     "on": false,
+     "pan": 0.0
+    },
     "gainDb": 40.0,
     "gate": {
+     "attackMs": 7.0,
+     "holdMs": 502.0,
+     "mode": "GATE",
      "on": true,
+     "rangeDb": 60.0,
+     "releaseMs": 1201.0,
      "thresholdDb": -36.0
     },
     "lowCut": {
      "hz": 104,
-     "on": true
+     "on": true,
+     "slope": 24
     },
     "phantom": false,
+    "polarityInvert": false,
     "sends": {
      "10": 0.5
     },
-    "toMain": false
+    "toMain": false,
+    "trimDb": 0.0
    },
    "4": {
     "comp": {
+     "attackMs": 10.0,
+     "detect": "PEAK",
+     "holdMs": 10.0,
+     "knee": 1.0,
+     "makeupDb": 0.0,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": false,
      "ratio": 3.0,
+     "releaseMs": 151.0,
      "thresholdDb": 0.0
     },
     "dca": [],
@@ -2062,6 +3019,12 @@ window.SCENES = {
       {
        "db": -3.0,
        "hz": 109,
+       "q": 2.0,
+       "type": "PEQ"
+      },
+      {
+       "db": 0.0,
+       "hz": 497,
        "q": 2.0,
        "type": "PEQ"
       },
@@ -2080,28 +3043,67 @@ window.SCENES = {
      ],
      "on": false
     },
+    "fader": {
+     "db": -0.8,
+     "on": false,
+     "pan": 0.0
+    },
     "gainDb": 25.5,
     "gate": {
+     "attackMs": 1.0,
+     "holdMs": 502.0,
+     "mode": "GATE",
      "on": false,
+     "rangeDb": 60.0,
+     "releaseMs": 983.0,
      "thresholdDb": -80.0
     },
     "lowCut": {
      "hz": 92,
-     "on": false
+     "on": false,
+     "slope": 24
     },
     "phantom": false,
+    "polarityInvert": false,
     "sends": {},
-    "toMain": false
+    "toMain": false,
+    "trimDb": 0.0
    },
    "5": {
     "comp": {
+     "attackMs": 10.0,
+     "detect": "PEAK",
+     "holdMs": 10.0,
+     "knee": 1.0,
+     "makeupDb": 0.0,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": false,
      "ratio": 2.5,
+     "releaseMs": 151.0,
      "thresholdDb": -20.0
     },
     "dca": [],
     "eq": {
      "bands": [
+      {
+       "db": 0.0,
+       "hz": 125,
+       "q": 2.0,
+       "type": "PEQ"
+      },
+      {
+       "db": 0.0,
+       "hz": 497,
+       "q": 2.0,
+       "type": "PEQ"
+      },
+      {
+       "db": 0.0,
+       "hz": 1970,
+       "q": 2.0,
+       "type": "PEQ"
+      },
       {
        "db": 0.0,
        "hz": 3680,
@@ -2111,30 +3113,69 @@ window.SCENES = {
      ],
      "on": true
     },
+    "fader": {
+     "db": -1.0,
+     "on": true,
+     "pan": -100.0
+    },
     "gainDb": 33.5,
     "gate": {
+     "attackMs": 1.0,
+     "holdMs": 502.0,
+     "mode": "GATE",
      "on": false,
+     "rangeDb": 40.0,
+     "releaseMs": 983.0,
      "thresholdDb": -50.5
     },
     "lowCut": {
      "hz": 263,
-     "on": true
+     "on": true,
+     "slope": 24
     },
     "phantom": true,
+    "polarityInvert": false,
     "sends": {
      "7": "group"
     },
-    "toMain": false
+    "toMain": false,
+    "trimDb": 0.0
    },
    "6": {
     "comp": {
+     "attackMs": 10.0,
+     "detect": "PEAK",
+     "holdMs": 10.0,
+     "knee": 1.0,
+     "makeupDb": 0.0,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": false,
      "ratio": 2.5,
+     "releaseMs": 151.0,
      "thresholdDb": -20.0
     },
     "dca": [],
     "eq": {
      "bands": [
+      {
+       "db": 0.0,
+       "hz": 125,
+       "q": 2.0,
+       "type": "PEQ"
+      },
+      {
+       "db": 0.0,
+       "hz": 497,
+       "q": 2.0,
+       "type": "PEQ"
+      },
+      {
+       "db": 0.0,
+       "hz": 1970,
+       "q": 2.0,
+       "type": "PEQ"
+      },
       {
        "db": 0.0,
        "hz": 3680,
@@ -2144,25 +3185,46 @@ window.SCENES = {
      ],
      "on": true
     },
+    "fader": {
+     "db": -1.0,
+     "on": true,
+     "pan": 100.0
+    },
     "gainDb": 33.5,
     "gate": {
+     "attackMs": 1.0,
+     "holdMs": 502.0,
+     "mode": "GATE",
      "on": false,
+     "rangeDb": 40.0,
+     "releaseMs": 983.0,
      "thresholdDb": -50.5
     },
     "lowCut": {
      "hz": 263,
-     "on": true
+     "on": true,
+     "slope": 24
     },
     "phantom": true,
+    "polarityInvert": false,
     "sends": {
      "7": "group"
     },
-    "toMain": false
+    "toMain": false,
+    "trimDb": 0.0
    },
    "7": {
     "comp": {
+     "attackMs": 10.0,
+     "detect": "PEAK",
+     "holdMs": 10.0,
+     "knee": 1.0,
+     "makeupDb": 0.0,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": false,
      "ratio": 3.0,
+     "releaseMs": 151.0,
      "thresholdDb": -23.5
     },
     "dca": [],
@@ -2195,25 +3257,46 @@ window.SCENES = {
      ],
      "on": false
     },
+    "fader": {
+     "db": -4.2,
+     "on": false,
+     "pan": 0.0
+    },
     "gainDb": 26.0,
     "gate": {
+     "attackMs": 1.0,
+     "holdMs": 502.0,
+     "mode": "GATE",
      "on": false,
+     "rangeDb": 60.0,
+     "releaseMs": 983.0,
      "thresholdDb": -42.0
     },
     "lowCut": {
      "hz": 117,
-     "on": false
+     "on": false,
+     "slope": 24
     },
     "phantom": false,
+    "polarityInvert": false,
     "sends": {
      "1": "group"
     },
-    "toMain": false
+    "toMain": false,
+    "trimDb": 0.0
    },
    "8": {
     "comp": {
+     "attackMs": 12.0,
+     "detect": "RMS",
+     "holdMs": 10.0,
+     "knee": 2.0,
+     "makeupDb": 6.0,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": true,
      "ratio": 7.0,
+     "releaseMs": 151.0,
      "thresholdDb": -28.5
     },
     "dca": [
@@ -2248,25 +3331,46 @@ window.SCENES = {
      ],
      "on": true
     },
+    "fader": {
+     "db": -0.5,
+     "on": false,
+     "pan": 0.0
+    },
     "gainDb": 29.0,
     "gate": {
+     "attackMs": 1.0,
+     "holdMs": 502.0,
+     "mode": "GATE",
      "on": true,
+     "rangeDb": 17.0,
+     "releaseMs": 1468.0,
      "thresholdDb": -57.0
     },
     "lowCut": {
      "hz": 201,
-     "on": true
+     "on": true,
+     "slope": 24
     },
     "phantom": false,
+    "polarityInvert": false,
     "sends": {
      "9": 0.5
     },
-    "toMain": true
+    "toMain": true,
+    "trimDb": 0.0
    },
    "9": {
     "comp": {
+     "attackMs": 7.0,
+     "detect": "PEAK",
+     "holdMs": 10.0,
+     "knee": 3.0,
+     "makeupDb": 3.0,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": true,
      "ratio": 4.0,
+     "releaseMs": 151.0,
      "thresholdDb": -26.5
     },
     "dca": [
@@ -2301,25 +3405,46 @@ window.SCENES = {
      ],
      "on": true
     },
+    "fader": {
+     "db": -0.5,
+     "on": false,
+     "pan": 0.0
+    },
     "gainDb": 28.5,
     "gate": {
+     "attackMs": 1.0,
+     "holdMs": 502.0,
+     "mode": "GATE",
      "on": true,
+     "rangeDb": 15.0,
+     "releaseMs": 983.0,
      "thresholdDb": -56.5
     },
     "lowCut": {
      "hz": 184,
-     "on": true
+     "on": true,
+     "slope": 24
     },
     "phantom": false,
+    "polarityInvert": false,
     "sends": {
      "9": 0.3
     },
-    "toMain": true
+    "toMain": true,
+    "trimDb": 0.0
    },
    "10": {
     "comp": {
+     "attackMs": 5.0,
+     "detect": "RMS",
+     "holdMs": 10.0,
+     "knee": 2.0,
+     "makeupDb": 3.5,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": true,
      "ratio": 4.0,
+     "releaseMs": 151.0,
      "thresholdDb": -23.5
     },
     "dca": [
@@ -2354,25 +3479,46 @@ window.SCENES = {
      ],
      "on": true
     },
+    "fader": {
+     "db": 1.9,
+     "on": false,
+     "pan": 0.0
+    },
     "gainDb": 25.5,
     "gate": {
+     "attackMs": 15.0,
+     "holdMs": 282.0,
+     "mode": "GATE",
      "on": true,
+     "rangeDb": 12.0,
+     "releaseMs": 919.0,
      "thresholdDb": -53.0
     },
     "lowCut": {
      "hz": 201,
-     "on": true
+     "on": true,
+     "slope": 24
     },
     "phantom": false,
+    "polarityInvert": false,
     "sends": {
      "9": 0.0
     },
-    "toMain": true
+    "toMain": true,
+    "trimDb": 0.0
    },
    "11": {
     "comp": {
+     "attackMs": 30.0,
+     "detect": "PEAK",
+     "holdMs": 10.0,
+     "knee": 3.0,
+     "makeupDb": 6.0,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": true,
      "ratio": 7.0,
+     "releaseMs": 151.0,
      "thresholdDb": -33.5
     },
     "dca": [
@@ -2407,25 +3553,46 @@ window.SCENES = {
      ],
      "on": true
     },
+    "fader": {
+     "db": null,
+     "on": false,
+     "pan": 0.0
+    },
     "gainDb": 28.0,
     "gate": {
+     "attackMs": 40.0,
+     "holdMs": 502.0,
+     "mode": "GATE",
      "on": true,
+     "rangeDb": 30.0,
+     "releaseMs": 2192.0,
      "thresholdDb": -50.5
     },
     "lowCut": {
      "hz": 201,
-     "on": true
+     "on": true,
+     "slope": 24
     },
     "phantom": false,
+    "polarityInvert": false,
     "sends": {
      "9": 1.3
     },
-    "toMain": true
+    "toMain": true,
+    "trimDb": 0.0
    },
    "12": {
     "comp": {
+     "attackMs": 9.0,
+     "detect": "PEAK",
+     "holdMs": 3.17,
+     "knee": 1.0,
+     "makeupDb": 4.5,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": true,
      "ratio": 3.0,
+     "releaseMs": 151.0,
      "thresholdDb": -26.0
     },
     "dca": [
@@ -2460,27 +3627,48 @@ window.SCENES = {
      ],
      "on": true
     },
+    "fader": {
+     "db": -7.5,
+     "on": false,
+     "pan": 0.0
+    },
     "gainDb": 32.5,
     "gate": {
+     "attackMs": 1.0,
+     "holdMs": 502.0,
+     "mode": "GATE",
      "on": true,
+     "rangeDb": 60.0,
+     "releaseMs": 983.0,
      "thresholdDb": -51.5
     },
     "lowCut": {
      "hz": 132,
-     "on": true
+     "on": true,
+     "slope": 24
     },
     "phantom": false,
+    "polarityInvert": false,
     "sends": {
      "6": "group",
      "14": 0.5,
      "15": 4.3
     },
-    "toMain": false
+    "toMain": false,
+    "trimDb": 0.0
    },
    "13": {
     "comp": {
+     "attackMs": 7.0,
+     "detect": "PEAK",
+     "holdMs": 10.0,
+     "knee": 2.0,
+     "makeupDb": 6.0,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": false,
      "ratio": 4.0,
+     "releaseMs": 151.0,
      "thresholdDb": -21.5
     },
     "dca": [
@@ -2515,27 +3703,48 @@ window.SCENES = {
      ],
      "on": false
     },
+    "fader": {
+     "db": 3.5,
+     "on": false,
+     "pan": 0.0
+    },
     "gainDb": 38.0,
     "gate": {
+     "attackMs": 1.0,
+     "holdMs": 502.0,
+     "mode": "GATE",
      "on": false,
+     "rangeDb": 60.0,
+     "releaseMs": 983.0,
      "thresholdDb": -56.5
     },
     "lowCut": {
      "hz": 144,
-     "on": false
+     "on": false,
+     "slope": 24
     },
     "phantom": false,
+    "polarityInvert": false,
     "sends": {
      "6": "group",
      "14": 0.3,
      "15": 0.5
     },
-    "toMain": false
+    "toMain": false,
+    "trimDb": 0.0
    },
    "14": {
     "comp": {
+     "attackMs": 15.0,
+     "detect": "PEAK",
+     "holdMs": 10.0,
+     "knee": 1.0,
+     "makeupDb": 7.0,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": false,
      "ratio": 4.0,
+     "releaseMs": 258.0,
      "thresholdDb": -20.5
     },
     "dca": [
@@ -2570,27 +3779,48 @@ window.SCENES = {
      ],
      "on": false
     },
+    "fader": {
+     "db": -6.8,
+     "on": false,
+     "pan": 0.0
+    },
     "gainDb": 38.0,
     "gate": {
+     "attackMs": 1.0,
+     "holdMs": 502.0,
+     "mode": "GATE",
      "on": false,
+     "rangeDb": 60.0,
+     "releaseMs": 983.0,
      "thresholdDb": -56.0
     },
     "lowCut": {
      "hz": 153,
-     "on": false
+     "on": false,
+     "slope": 24
     },
     "phantom": false,
+    "polarityInvert": false,
     "sends": {
      "6": "group",
      "14": 4.3,
      "15": 0.8
     },
-    "toMain": false
+    "toMain": false,
+    "trimDb": 0.0
    },
    "15": {
     "comp": {
+     "attackMs": 15.0,
+     "detect": "PEAK",
+     "holdMs": 10.0,
+     "knee": 1.0,
+     "makeupDb": 7.0,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": false,
      "ratio": 4.0,
+     "releaseMs": 258.0,
      "thresholdDb": -24.5
     },
     "dca": [
@@ -2598,6 +3828,12 @@ window.SCENES = {
     ],
     "eq": {
      "bands": [
+      {
+       "db": 0.0,
+       "hz": 125,
+       "q": 2.0,
+       "type": "PEQ"
+      },
       {
        "db": -4.5,
        "hz": 497,
@@ -2619,27 +3855,48 @@ window.SCENES = {
      ],
      "on": false
     },
+    "fader": {
+     "db": -2.7,
+     "on": false,
+     "pan": 0.0
+    },
     "gainDb": 38.0,
     "gate": {
+     "attackMs": 1.0,
+     "holdMs": 502.0,
+     "mode": "GATE",
      "on": false,
+     "rangeDb": 60.0,
+     "releaseMs": 983.0,
      "thresholdDb": -55.0
     },
     "lowCut": {
      "hz": 195,
-     "on": false
+     "on": false,
+     "slope": 24
     },
     "phantom": false,
+    "polarityInvert": false,
     "sends": {
      "6": "group",
      "14": 4.3,
      "15": 0.8
     },
-    "toMain": false
+    "toMain": false,
+    "trimDb": 0.0
    },
    "16": {
     "comp": {
+     "attackMs": 15.0,
+     "detect": "PEAK",
+     "holdMs": 10.0,
+     "knee": 1.0,
+     "makeupDb": 6.0,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": false,
      "ratio": 5.0,
+     "releaseMs": 211.0,
      "thresholdDb": -23.5
     },
     "dca": [
@@ -2674,27 +3931,48 @@ window.SCENES = {
      ],
      "on": false
     },
+    "fader": {
+     "db": -1.3,
+     "on": false,
+     "pan": 0.0
+    },
     "gainDb": 38.0,
     "gate": {
+     "attackMs": 1.0,
+     "holdMs": 502.0,
+     "mode": "GATE",
      "on": false,
+     "rangeDb": 60.0,
+     "releaseMs": 983.0,
      "thresholdDb": -50.0
     },
     "lowCut": {
      "hz": 163,
-     "on": false
+     "on": false,
+     "slope": 24
     },
     "phantom": false,
+    "polarityInvert": false,
     "sends": {
      "6": "group",
      "14": 0.5,
      "15": 0.0
     },
-    "toMain": false
+    "toMain": false,
+    "trimDb": 0.0
    },
    "17": {
     "comp": {
+     "attackMs": 5.0,
+     "detect": "PEAK",
+     "holdMs": 10.0,
+     "knee": 1.0,
+     "makeupDb": 5.0,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": true,
      "ratio": 4.0,
+     "releaseMs": 198.0,
      "thresholdDb": -22.5
     },
     "dca": [],
@@ -2727,25 +4005,46 @@ window.SCENES = {
      ],
      "on": true
     },
+    "fader": {
+     "db": 1.3,
+     "on": true,
+     "pan": -40.0
+    },
     "gainDb": 20.0,
     "gate": {
+     "attackMs": 1.0,
+     "holdMs": 502.0,
+     "mode": "GATE",
      "on": false,
+     "rangeDb": 60.0,
+     "releaseMs": 983.0,
      "thresholdDb": -57.5
     },
     "lowCut": {
      "hz": 104,
-     "on": true
+     "on": true,
+     "slope": 24
     },
     "phantom": false,
+    "polarityInvert": false,
     "sends": {
      "1": "group"
     },
-    "toMain": false
+    "toMain": false,
+    "trimDb": 0.0
    },
    "18": {
     "comp": {
+     "attackMs": 5.0,
+     "detect": "PEAK",
+     "holdMs": 10.0,
+     "knee": 1.0,
+     "makeupDb": 5.0,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": true,
      "ratio": 4.0,
+     "releaseMs": 198.0,
      "thresholdDb": -22.5
     },
     "dca": [],
@@ -2778,25 +4077,46 @@ window.SCENES = {
      ],
      "on": true
     },
+    "fader": {
+     "db": 1.3,
+     "on": true,
+     "pan": 40.0
+    },
     "gainDb": 20.0,
     "gate": {
+     "attackMs": 1.0,
+     "holdMs": 502.0,
+     "mode": "GATE",
      "on": false,
+     "rangeDb": 60.0,
+     "releaseMs": 983.0,
      "thresholdDb": -57.5
     },
     "lowCut": {
      "hz": 104,
-     "on": true
+     "on": true,
+     "slope": 24
     },
     "phantom": false,
+    "polarityInvert": false,
     "sends": {
      "1": "group"
     },
-    "toMain": false
+    "toMain": false,
+    "trimDb": 0.0
    },
    "19": {
     "comp": {
+     "attackMs": 10.0,
+     "detect": "PEAK",
+     "holdMs": 10.0,
+     "knee": 1.0,
+     "makeupDb": 3.5,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": true,
      "ratio": 4.0,
+     "releaseMs": 211.0,
      "thresholdDb": -16.5
     },
     "dca": [],
@@ -2829,25 +4149,46 @@ window.SCENES = {
      ],
      "on": true
     },
+    "fader": {
+     "db": -1.6,
+     "on": false,
+     "pan": -56.0
+    },
     "gainDb": 26.5,
     "gate": {
+     "attackMs": 1.0,
+     "holdMs": 502.0,
+     "mode": "GATE",
      "on": false,
+     "rangeDb": 60.0,
+     "releaseMs": 983.0,
      "thresholdDb": -80.0
     },
     "lowCut": {
      "hz": 136,
-     "on": true
+     "on": true,
+     "slope": 24
     },
     "phantom": false,
+    "polarityInvert": false,
     "sends": {
      "1": "group"
     },
-    "toMain": false
+    "toMain": false,
+    "trimDb": 0.0
    },
    "20": {
     "comp": {
+     "attackMs": 10.0,
+     "detect": "PEAK",
+     "holdMs": 10.0,
+     "knee": 1.0,
+     "makeupDb": 3.5,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": true,
      "ratio": 4.0,
+     "releaseMs": 211.0,
      "thresholdDb": -16.5
     },
     "dca": [],
@@ -2880,25 +4221,46 @@ window.SCENES = {
      ],
      "on": true
     },
+    "fader": {
+     "db": -1.6,
+     "on": false,
+     "pan": 56.0
+    },
     "gainDb": 26.5,
     "gate": {
+     "attackMs": 1.0,
+     "holdMs": 502.0,
+     "mode": "GATE",
      "on": false,
+     "rangeDb": 60.0,
+     "releaseMs": 983.0,
      "thresholdDb": -80.0
     },
     "lowCut": {
      "hz": 136,
-     "on": true
+     "on": true,
+     "slope": 24
     },
     "phantom": false,
+    "polarityInvert": false,
     "sends": {
      "1": "group"
     },
-    "toMain": false
+    "toMain": false,
+    "trimDb": 0.0
    },
    "21": {
     "comp": {
+     "attackMs": 20.0,
+     "detect": "PEAK",
+     "holdMs": 10.0,
+     "knee": 1.0,
+     "makeupDb": 3.0,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": true,
      "ratio": 4.0,
+     "releaseMs": 173.0,
      "thresholdDb": -16.0
     },
     "dca": [],
@@ -2931,25 +4293,46 @@ window.SCENES = {
      ],
      "on": true
     },
+    "fader": {
+     "db": -7.6,
+     "on": false,
+     "pan": -80.0
+    },
     "gainDb": 32.0,
     "gate": {
+     "attackMs": 1.0,
+     "holdMs": 502.0,
+     "mode": "GATE",
      "on": false,
+     "rangeDb": 60.0,
+     "releaseMs": 983.0,
      "thresholdDb": -46.0
     },
     "lowCut": {
      "hz": 168,
-     "on": true
+     "on": true,
+     "slope": 24
     },
     "phantom": false,
+    "polarityInvert": false,
     "sends": {
      "1": "group"
     },
-    "toMain": false
+    "toMain": false,
+    "trimDb": 0.0
    },
    "22": {
     "comp": {
+     "attackMs": 20.0,
+     "detect": "PEAK",
+     "holdMs": 10.0,
+     "knee": 1.0,
+     "makeupDb": 3.0,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": true,
      "ratio": 4.0,
+     "releaseMs": 173.0,
      "thresholdDb": -16.0
     },
     "dca": [],
@@ -2982,25 +4365,46 @@ window.SCENES = {
      ],
      "on": true
     },
+    "fader": {
+     "db": -7.6,
+     "on": false,
+     "pan": 80.0
+    },
     "gainDb": 32.0,
     "gate": {
+     "attackMs": 1.0,
+     "holdMs": 502.0,
+     "mode": "GATE",
      "on": false,
+     "rangeDb": 60.0,
+     "releaseMs": 983.0,
      "thresholdDb": -46.0
     },
     "lowCut": {
      "hz": 168,
-     "on": true
+     "on": true,
+     "slope": 24
     },
     "phantom": false,
+    "polarityInvert": false,
     "sends": {
      "1": "group"
     },
-    "toMain": false
+    "toMain": false,
+    "trimDb": 0.0
    },
    "23": {
     "comp": {
+     "attackMs": 25.0,
+     "detect": "PEAK",
+     "holdMs": 10.0,
+     "knee": 2.0,
+     "makeupDb": 3.5,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": true,
      "ratio": 4.0,
+     "releaseMs": 361.0,
      "thresholdDb": -18.0
     },
     "dca": [],
@@ -3033,25 +4437,46 @@ window.SCENES = {
      ],
      "on": true
     },
+    "fader": {
+     "db": 0.2,
+     "on": false,
+     "pan": 0.0
+    },
     "gainDb": 5.5,
     "gate": {
+     "attackMs": 10.0,
+     "holdMs": 502.0,
+     "mode": "EXP2",
      "on": false,
+     "rangeDb": 60.0,
+     "releaseMs": 983.0,
      "thresholdDb": -56.0
     },
     "lowCut": {
      "hz": 41,
-     "on": true
+     "on": true,
+     "slope": 24
     },
     "phantom": true,
+    "polarityInvert": false,
     "sends": {
      "1": "group"
     },
-    "toMain": false
+    "toMain": false,
+    "trimDb": 0.0
    },
    "24": {
     "comp": {
+     "attackMs": 30.0,
+     "detect": "PEAK",
+     "holdMs": 63.2,
+     "knee": 1.0,
+     "makeupDb": 6.0,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": true,
      "ratio": 7.0,
+     "releaseMs": 185.0,
      "thresholdDb": -23.0
     },
     "dca": [],
@@ -3084,26 +4509,47 @@ window.SCENES = {
      ],
      "on": true
     },
+    "fader": {
+     "db": 3.5,
+     "on": false,
+     "pan": 0.0
+    },
     "gainDb": 28.0,
     "gate": {
+     "attackMs": 1.0,
+     "holdMs": 4.48,
+     "mode": "GATE",
      "on": true,
+     "rangeDb": 60.0,
+     "releaseMs": 983.0,
      "thresholdDb": -56.5
     },
     "lowCut": {
      "hz": 40,
-     "on": true
+     "on": true,
+     "slope": 24
     },
     "phantom": true,
+    "polarityInvert": false,
     "sends": {
      "3": "group",
      "5": "group"
     },
-    "toMain": false
+    "toMain": false,
+    "trimDb": -4.3
    },
    "25": {
     "comp": {
+     "attackMs": 30.0,
+     "detect": "PEAK",
+     "holdMs": 79.6,
+     "knee": 1.0,
+     "makeupDb": 7.0,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": true,
      "ratio": 4.0,
+     "releaseMs": 173.0,
      "thresholdDb": -21.5
     },
     "dca": [],
@@ -3136,27 +4582,48 @@ window.SCENES = {
      ],
      "on": true
     },
+    "fader": {
+     "db": 3.0,
+     "on": false,
+     "pan": 0.0
+    },
     "gainDb": 9.5,
     "gate": {
+     "attackMs": 1.0,
+     "holdMs": 44.7,
+     "mode": "GATE",
      "on": false,
+     "rangeDb": 60.0,
+     "releaseMs": 538.0,
      "thresholdDb": -46.5
     },
     "lowCut": {
      "hz": 82,
-     "on": true
+     "on": true,
+     "slope": 24
     },
     "phantom": false,
+    "polarityInvert": false,
     "sends": {
      "3": "group",
      "5": "group",
      "16": 0.8
     },
-    "toMain": false
+    "toMain": false,
+    "trimDb": 0.0
    },
    "26": {
     "comp": {
+     "attackMs": 15.0,
+     "detect": "PEAK",
+     "holdMs": 79.6,
+     "knee": 1.0,
+     "makeupDb": 0.0,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": true,
      "ratio": 4.0,
+     "releaseMs": 151.0,
      "thresholdDb": -23.0
     },
     "dca": [],
@@ -3189,26 +4656,47 @@ window.SCENES = {
      ],
      "on": true
     },
+    "fader": {
+     "db": -4.8,
+     "on": false,
+     "pan": 0.0
+    },
     "gainDb": 15.5,
     "gate": {
+     "attackMs": 1.0,
+     "holdMs": 56.3,
+     "mode": "GATE",
      "on": false,
+     "rangeDb": 60.0,
+     "releaseMs": 295.0,
      "thresholdDb": -47.0
     },
     "lowCut": {
      "hz": 121,
-     "on": true
+     "on": true,
+     "slope": 24
     },
     "phantom": false,
+    "polarityInvert": true,
     "sends": {
      "3": "group",
      "5": "group"
     },
-    "toMain": false
+    "toMain": false,
+    "trimDb": 0.0
    },
    "27": {
     "comp": {
+     "attackMs": 30.0,
+     "detect": "PEAK",
+     "holdMs": 70.9,
+     "knee": 0.0,
+     "makeupDb": 3.0,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": true,
      "ratio": 4.0,
+     "releaseMs": 151.0,
      "thresholdDb": -16.5
     },
     "dca": [],
@@ -3241,27 +4729,48 @@ window.SCENES = {
      ],
      "on": true
     },
+    "fader": {
+     "db": 2.8,
+     "on": false,
+     "pan": 50.0
+    },
     "gainDb": 12.5,
     "gate": {
+     "attackMs": 1.0,
+     "holdMs": 79.6,
+     "mode": "GATE",
      "on": true,
+     "rangeDb": 60.0,
+     "releaseMs": 2343.0,
      "thresholdDb": -47.0
     },
     "lowCut": {
      "hz": 98,
-     "on": true
+     "on": true,
+     "slope": 24
     },
     "phantom": false,
+    "polarityInvert": false,
     "sends": {
      "3": "group",
      "5": "group",
      "16": 0.8
     },
-    "toMain": false
+    "toMain": false,
+    "trimDb": 0.0
    },
    "28": {
     "comp": {
+     "attackMs": 30.0,
+     "detect": "PEAK",
+     "holdMs": 79.6,
+     "knee": 0.0,
+     "makeupDb": 3.0,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": true,
      "ratio": 4.0,
+     "releaseMs": 49.0,
      "thresholdDb": -17.0
     },
     "dca": [],
@@ -3294,27 +4803,48 @@ window.SCENES = {
      ],
      "on": true
     },
+    "fader": {
+     "db": 3.6,
+     "on": false,
+     "pan": -50.0
+    },
     "gainDb": 15.5,
     "gate": {
+     "attackMs": 1.0,
+     "holdMs": 79.6,
+     "mode": "GATE",
      "on": true,
+     "rangeDb": 60.0,
+     "releaseMs": 162.0,
      "thresholdDb": -44.5
     },
     "lowCut": {
      "hz": 77,
-     "on": true
+     "on": true,
+     "slope": 24
     },
     "phantom": false,
+    "polarityInvert": false,
     "sends": {
      "3": "group",
      "5": "group",
      "16": 1.0
     },
-    "toMain": false
+    "toMain": false,
+    "trimDb": 0.0
    },
    "29": {
     "comp": {
+     "attackMs": 10.0,
+     "detect": "PEAK",
+     "holdMs": 1.59,
+     "knee": 0.0,
+     "makeupDb": 3.0,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": true,
      "ratio": 4.0,
+     "releaseMs": 101.0,
      "thresholdDb": -25.5
     },
     "dca": [],
@@ -3325,6 +4855,12 @@ window.SCENES = {
        "hz": 317,
        "q": 2.0,
        "type": "LShv"
+      },
+      {
+       "db": 0.0,
+       "hz": 611,
+       "q": 1.6,
+       "type": "PEQ"
       },
       {
        "db": -5.0,
@@ -3341,25 +4877,46 @@ window.SCENES = {
      ],
      "on": true
     },
+    "fader": {
+     "db": -1.4,
+     "on": false,
+     "pan": -80.0
+    },
     "gainDb": 11.0,
     "gate": {
+     "attackMs": 1.0,
+     "holdMs": 502.0,
+     "mode": "GATE",
      "on": true,
+     "rangeDb": 60.0,
+     "releaseMs": 983.0,
      "thresholdDb": -59.5
     },
     "lowCut": {
      "hz": 98,
-     "on": true
+     "on": true,
+     "slope": 24
     },
     "phantom": true,
+    "polarityInvert": false,
     "sends": {
      "3": "group"
     },
-    "toMain": false
+    "toMain": false,
+    "trimDb": 0.0
    },
    "30": {
     "comp": {
+     "attackMs": 10.0,
+     "detect": "PEAK",
+     "holdMs": 1.59,
+     "knee": 0.0,
+     "makeupDb": 3.0,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": true,
      "ratio": 4.0,
+     "releaseMs": 101.0,
      "thresholdDb": -25.5
     },
     "dca": [],
@@ -3370,6 +4927,12 @@ window.SCENES = {
        "hz": 317,
        "q": 2.0,
        "type": "LShv"
+      },
+      {
+       "db": 0.0,
+       "hz": 611,
+       "q": 1.6,
+       "type": "PEQ"
       },
       {
        "db": -5.0,
@@ -3386,34 +4949,67 @@ window.SCENES = {
      ],
      "on": true
     },
+    "fader": {
+     "db": -1.4,
+     "on": false,
+     "pan": 80.0
+    },
     "gainDb": 11.0,
     "gate": {
+     "attackMs": 1.0,
+     "holdMs": 502.0,
+     "mode": "GATE",
      "on": true,
+     "rangeDb": 60.0,
+     "releaseMs": 983.0,
      "thresholdDb": -59.5
     },
     "lowCut": {
      "hz": 98,
-     "on": true
+     "on": true,
+     "slope": 24
     },
     "phantom": true,
+    "polarityInvert": false,
     "sends": {
      "3": "group"
     },
-    "toMain": false
+    "toMain": false,
+    "trimDb": 0.0
    },
    "31": {
     "comp": {
+     "attackMs": 1.0,
+     "detect": "PEAK",
+     "holdMs": 10.0,
+     "knee": 1.0,
+     "makeupDb": 0.0,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": true,
      "ratio": 4.0,
+     "releaseMs": 198.0,
      "thresholdDb": -11.0
     },
     "dca": [],
     "eq": {
      "bands": [
       {
+       "db": 0.0,
+       "hz": 67,
+       "q": 1.3,
+       "type": "PEQ"
+      },
+      {
        "db": -5.0,
        "hz": 258,
        "q": 1.9,
+       "type": "PEQ"
+      },
+      {
+       "db": 0.0,
+       "hz": 1170,
+       "q": 0.9,
        "type": "PEQ"
       },
       {
@@ -3425,35 +5021,68 @@ window.SCENES = {
      ],
      "on": true
     },
+    "fader": {
+     "db": 1.0,
+     "on": false,
+     "pan": -90.0
+    },
     "gainDb": 25.0,
     "gate": {
+     "attackMs": 1.0,
+     "holdMs": 502.0,
+     "mode": "GATE",
      "on": false,
+     "rangeDb": 60.0,
+     "releaseMs": 983.0,
      "thresholdDb": -57.5
     },
     "lowCut": {
      "hz": 61,
-     "on": true
+     "on": true,
+     "slope": 24
     },
     "phantom": false,
+    "polarityInvert": false,
     "sends": {
      "1": "group",
      "13": -23.0
     },
-    "toMain": false
+    "toMain": false,
+    "trimDb": 0.0
    },
    "32": {
     "comp": {
+     "attackMs": 1.0,
+     "detect": "PEAK",
+     "holdMs": 10.0,
+     "knee": 1.0,
+     "makeupDb": 0.0,
+     "mixPct": 100.0,
+     "mode": "COMP",
      "on": true,
      "ratio": 4.0,
+     "releaseMs": 198.0,
      "thresholdDb": -11.0
     },
     "dca": [],
     "eq": {
      "bands": [
       {
+       "db": 0.0,
+       "hz": 67,
+       "q": 1.3,
+       "type": "PEQ"
+      },
+      {
        "db": -5.0,
        "hz": 258,
        "q": 1.9,
+       "type": "PEQ"
+      },
+      {
+       "db": 0.0,
+       "hz": 1170,
+       "q": 0.9,
        "type": "PEQ"
       },
       {
@@ -3465,21 +5094,34 @@ window.SCENES = {
      ],
      "on": true
     },
+    "fader": {
+     "db": 1.0,
+     "on": false,
+     "pan": 90.0
+    },
     "gainDb": 25.0,
     "gate": {
+     "attackMs": 1.0,
+     "holdMs": 502.0,
+     "mode": "GATE",
      "on": false,
+     "rangeDb": 60.0,
+     "releaseMs": 983.0,
      "thresholdDb": -57.5
     },
     "lowCut": {
      "hz": 61,
-     "on": true
+     "on": true,
+     "slope": 24
     },
     "phantom": false,
+    "polarityInvert": false,
     "sends": {
      "1": "group",
      "13": -23.0
     },
-    "toMain": false
+    "toMain": false,
+    "trimDb": 0.0
    }
   },
   "dca": {
@@ -3547,6 +5189,136 @@ window.SCENES = {
    "14": "bus 12",
    "15": "matrix 1",
    "16": "matrix 2"
+  },
+  "patch": {
+   "routing": {
+    "AES50A": [
+     "AN1-8",
+     "CARD9-16",
+     "AN17-24",
+     "AN25-32",
+     "AUX/TB",
+     "P169-16"
+    ],
+    "AES50B": [
+     "OUT1-8",
+     "OUT9-16",
+     "OUT1-8",
+     "OUT9-16",
+     "P161-8",
+     "P169-16"
+    ],
+    "CARD": [
+     "UOUT1-8",
+     "UOUT9-16",
+     "UOUT17-24",
+     "UOUT25-32"
+    ],
+    "IN": [
+     "UIN1-8",
+     "UIN9-16",
+     "UIN17-24",
+     "UIN25-32",
+     "CARD1-2"
+    ],
+    "OUT": [
+     "A9-12",
+     "OUT5-8",
+     "OUT9-12",
+     "OUT13-16"
+    ],
+    "PLAY": [
+     "CARD1-8",
+     "CARD9-16",
+     "CARD17-24",
+     "CARD25-32",
+     "AUX1-4"
+    ]
+   },
+   "userIn": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    136,
+    137,
+    138,
+    139,
+    140,
+    141,
+    142,
+    143,
+    144,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32
+   ],
+   "userOut": [
+    201,
+    202,
+    203,
+    204,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    71,
+    72,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
   }
  },
  "imported": "2026-11-28",
@@ -3889,6 +5661,136 @@ window.SCENES = {
     "14": "channel 4",
     "15": "bus 10",
     "16": "bus 9"
+   },
+   "patch": {
+    "routing": {
+     "AES50A": [
+      "OUT1-8",
+      "OUT9-16",
+      "AN17-24",
+      "AN25-32",
+      "OUT1-8",
+      "OUT9-16"
+     ],
+     "AES50B": [
+      "AN1-8",
+      "AN9-16",
+      "AN17-24",
+      "AN25-32",
+      "P161-8",
+      "P169-16"
+     ],
+     "CARD": [
+      "AN1-8",
+      "AN9-16",
+      "AN17-24",
+      "AN25-32"
+     ],
+     "IN": [
+      "UIN1-8",
+      "UIN9-16",
+      "UIN17-24",
+      "UIN25-32",
+      "AUX1-4"
+     ],
+     "OUT": [
+      "OUT1-4",
+      "OUT5-8",
+      "OUT9-12",
+      "OUT13-16"
+     ],
+     "PLAY": [
+      "CARD1-8",
+      "CARD9-16",
+      "CARD17-24",
+      "CARD25-32",
+      "AUX1-4"
+     ]
+    },
+    "userIn": [
+     33,
+     34,
+     35,
+     36,
+     37,
+     38,
+     72,
+     40,
+     41,
+     42,
+     43,
+     44,
+     45,
+     46,
+     47,
+     48,
+     49,
+     50,
+     51,
+     52,
+     53,
+     54,
+     55,
+     56,
+     57,
+     58,
+     59,
+     60,
+     61,
+     62,
+     63,
+     64
+    ],
+    "userOut": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     71,
+     72,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
    }
   },
   "Malayalam": {
@@ -4241,6 +6143,136 @@ window.SCENES = {
     "14": "channel 4",
     "15": "bus 10",
     "16": "bus 9"
+   },
+   "patch": {
+    "routing": {
+     "AES50A": [
+      "OUT1-8",
+      "OUT9-16",
+      "AN17-24",
+      "AN25-32",
+      "OUT1-8",
+      "OUT9-16"
+     ],
+     "AES50B": [
+      "AN1-8",
+      "AN9-16",
+      "AN17-24",
+      "AN25-32",
+      "P161-8",
+      "P169-16"
+     ],
+     "CARD": [
+      "AN1-8",
+      "AN9-16",
+      "AN17-24",
+      "AN25-32"
+     ],
+     "IN": [
+      "UIN1-8",
+      "UIN9-16",
+      "UIN17-24",
+      "UIN25-32",
+      "AUX1-4"
+     ],
+     "OUT": [
+      "OUT1-4",
+      "OUT5-8",
+      "OUT9-12",
+      "OUT13-16"
+     ],
+     "PLAY": [
+      "CARD1-8",
+      "CARD9-16",
+      "CARD17-24",
+      "CARD25-32",
+      "AUX1-4"
+     ]
+    },
+    "userIn": [
+     33,
+     34,
+     35,
+     36,
+     37,
+     38,
+     72,
+     40,
+     41,
+     42,
+     43,
+     44,
+     45,
+     46,
+     47,
+     48,
+     49,
+     50,
+     51,
+     52,
+     53,
+     54,
+     55,
+     56,
+     57,
+     58,
+     59,
+     60,
+     61,
+     62,
+     63,
+     64
+    ],
+    "userOut": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     71,
+     72,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
    }
   }
  },
@@ -4277,25 +6309,6 @@ window.SCENES = {
        "Malayalam": false
       },
       "name": "WLM Plus"
-     }
-    ]
-   },
-   "2": {
-    "name": "Rack 2",
-    "plugins": [
-     {
-      "bypassed": {
-       "English Worship": true,
-       "Malayalam": true
-      },
-      "name": "TGMstrL"
-     },
-     {
-      "bypassed": {
-       "English Worship": false,
-       "Malayalam": false
-      },
-      "name": "Q10"
      }
     ]
    },
@@ -4704,10 +6717,6 @@ window.SCENES = {
   },
   "sampleRate": 48000,
   "snapshots": [
-   "Key of F",
-   "Key of C",
-   "Key of D",
-   "Key of A",
    "English Worship",
    "Malayalam"
   ]

@@ -99,17 +99,23 @@ def channel(d, c, headamp=True):
     dyn = d[p + '/dyn']
     mix = d[p + '/mix']
     eq_on = d[p + '/eq'][0] == 'ON'
+    # All four bands, flat ones included, so the site can draw the curve.
     bands = []
     for i in range(1, 5):
         t, fr, gain, q = d[f'{p}/eq/{i}'][:4]
-        if float(gain) != 0 or t in ('LCut', 'HCut'):
-            bands.append({'type': t, 'hz': freq(fr), 'db': float(gain), 'q': float(q)})
+        bands.append({'type': t, 'hz': freq(fr), 'db': float(gain), 'q': float(q)})
     grp = d.get(p + '/grp', ['%00000000'])[0][1:]
     ch = {
-        'lowCut': {'on': pre[2] == 'ON', 'hz': int(pre[4])},
-        'gate': {'on': gate[0] == 'ON', 'thresholdDb': float(gate[2])},
-        'comp': {'on': dyn[0] == 'ON', 'thresholdDb': float(dyn[4]), 'ratio': float(dyn[5])},
+        'trimDb': float(pre[0]),
+        'polarityInvert': pre[1] == 'ON',
+        'lowCut': {'on': pre[2] == 'ON', 'hz': int(pre[4]), 'slope': int(pre[3])},
+        'gate': {'on': gate[0] == 'ON', 'mode': gate[1], 'thresholdDb': float(gate[2]), 'rangeDb': float(gate[3]),
+                 'attackMs': float(gate[4]), 'holdMs': float(gate[5]), 'releaseMs': float(gate[6])},
+        'comp': {'on': dyn[0] == 'ON', 'mode': dyn[1], 'detect': dyn[2], 'thresholdDb': float(dyn[4]), 'ratio': float(dyn[5]),
+                 'knee': float(dyn[6]), 'makeupDb': float(dyn[7]), 'attackMs': float(dyn[8]), 'holdMs': float(dyn[9]),
+                 'releaseMs': float(dyn[10]), 'mixPct': float(dyn[13])},
         'eq': {'on': eq_on, 'bands': bands},
+        'fader': {'on': mix[0] == 'ON', 'db': level(mix[1]), 'pan': float(mix[3])},
         'toMain': mix[2] == 'ON',
         'sends': bus_sends(d, p),
         'dca': [i + 1 for i, bit in enumerate(reversed(grp)) if bit == '1'],
@@ -123,6 +129,15 @@ def channel(d, c, headamp=True):
             ch['gainDb'] = float(ha[0])
             ch['phantom'] = ha[1] == 'ON'
     return ch
+
+
+def patch(d):
+    """The X32's patch: routing blocks, plus the User In and User Out patch bays."""
+    return {
+        'routing': {k.split('/')[-1]: v for k, v in d.items() if k.startswith('/config/routing/') and k.count('/') == 3},
+        'userIn': [int(x) for x in d.get('/config/userrout/in', [])],
+        'userOut': [int(x) for x in d.get('/config/userrout/out', [])],
+    }
 
 
 def names(d, kind, count):
@@ -156,6 +171,7 @@ def foh_scene(path):
         'matrixInserts': {m: d[f'/mtx/{m:02d}/insert'][2] for m in range(1, 7) if d[f'/mtx/{m:02d}/insert'][0] == 'ON'},
         'fromSuperRack': from_card,
         'fx': {i: d.get(f'/fx/{i}', [''])[0] for i in range(1, 9)},
+        'patch': patch(d),
     }
 
 
@@ -168,7 +184,7 @@ def monitor_scene(path):
     for c in range(1, 33):
         p = f'/ch/{c:02d}'
         chans[c] = {'sends': {b: v for b, v in bus_sends(d, p).items() if v != 'group'}}
-    return {'buses': buses, 'outputs': outs, 'p16': p16, 'channels': chans}
+    return {'buses': buses, 'outputs': outs, 'p16': p16, 'channels': chans, 'patch': patch(d)}
 
 
 # ---------- SuperRack Performer session (a SQLite file) ----------
@@ -192,7 +208,8 @@ def superrack(path):
     return {
         'bufferSamples': settings[0],
         'sampleRate': settings[1],
-        'snapshots': [n for n in snaps if n != 'Active'],
+        # Key snapshots were for vocal tuning, which is no longer used.
+        'snapshots': [n for n in snaps if n != 'Active' and not n.startswith('Key of')],
         'racks': racks,
     }
 
@@ -204,7 +221,7 @@ def main():
     ap.add_argument('--mon-en', required=True)
     ap.add_argument('--mon-mal', required=True)
     ap.add_argument('--superrack', required=True)
-    ap.add_argument('--active-racks', default='1,2,8-16',
+    ap.add_argument('--active-racks', default='1,8-16',
                     help='SuperRack racks in use (others are set up but not routed back)')
     ap.add_argument('--out', default='js/scenes.js')
     a = ap.parse_args()

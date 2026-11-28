@@ -42,7 +42,7 @@ python3 scripts/import-scenes.py --foh "Sunday Service.scn" --foh-waves "Sunday 
 3. Run `npm test`. It also checks that the "After FOH, goes to" rules in `js/data.js` (`SENDS`) still match the scenes' real routing, and names any input that changed.
 4. Commit only `js/scenes.js`. Keep the raw scene and session files out of the repository: they contain people's names, and the repository may be public.
 
-If different SuperRack racks come into use, pass them with `--active-racks`, for example `--active-racks 1,2,8-16`.
+If different SuperRack racks come into use, pass them with `--active-racks`, for example `--active-racks 1,8-16`.
 
 ## Check locally (optional)
 

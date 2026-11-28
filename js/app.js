@@ -512,8 +512,8 @@
 
     if (s.console) {
       const b = h('button', 'hop');
-      b.appendChild(h('b', null, 'Open the console view'));
-      b.appendChild(h('span', null, 'Inside the X32 ›'));
+      b.appendChild(h('b', null, 'Open the mixer view'));
+      b.appendChild(h('span', null, 'Mixer view ›'));
       b.addEventListener('click', () => setView('console'));
       const wrap = h('div', 'hops');
       wrap.appendChild(b);
@@ -653,7 +653,27 @@
   });
 
   /* ---------- console view ---------- */
+  // The explanation for one console station (preamp, gate, EQ...) in the side panel or phone sheet.
+  function showStation(c, auto) {
+    if (!c) return;
+    panel.replaceChildren();
+    panel.appendChild(tag(c.id === 'c-pre' ? 'mic' : 'digital'));
+    panel.appendChild(h('h2', null, c.label));
+    panel.appendChild(h('p', 'gear', c.sub));
+    section(panel, 'What it is', c.what);
+    section(panel, 'What happens to the signal here', c.flow);
+    section(panel, 'Our setup', (window.SceneView && SceneView.consoleOurs(c.id)) || c.ours);
+    section(panel, 'What goes wrong here', c.wrong);
+    if (!auto) showSheet();
+  }
+  const station = id => CONSOLE.find(x => x.id === id);
+
   function buildConsole() {
+    // With scene data, the console view is the mixer: real EQ curves, dynamics and routing.
+    if (window.Mixer) {
+      Mixer.build(consoleView, id => showStation(station(id)));
+      return;
+    }
     consoleView.appendChild(h('h2', null, 'One channel, inside the FOH X32'));
     consoleView.appendChild(h('p', null, 'Every channel passes through the same stations in this order. Two of them send the signal somewhere else: the AES50 split to the monitor mixer, and the insert out to Waves on the Mac mini.'));
     const ul = h('ul', 'strip');
@@ -664,15 +684,7 @@
       b.appendChild(h('span', null, c.sub));
       b.addEventListener('click', () => {
         consoleView.querySelectorAll('.stage-btn').forEach(x => x.classList.toggle('on', x === b));
-        panel.replaceChildren();
-        panel.appendChild(tag(c.id === 'c-pre' ? 'mic' : 'digital'));
-        panel.appendChild(h('h2', null, c.label));
-        panel.appendChild(h('p', 'gear', c.sub));
-        section(panel, 'What it is', c.what);
-        section(panel, 'What happens to the signal here', c.flow);
-        section(panel, 'Our setup', (window.SceneView && SceneView.consoleOurs(c.id)) || c.ours);
-        section(panel, 'What goes wrong here', c.wrong);
-        if (!b.dataset.auto) showSheet();
+        showStation(c, !!b.dataset.auto);
         delete b.dataset.auto;
       });
       li.appendChild(b);
@@ -693,8 +705,8 @@
     if (isConsole) {
       stopTour();
       const first = consoleView.querySelector('.stage-btn');
-      first.dataset.auto = '1';
-      first.click();
+      if (first) { first.dataset.auto = '1'; first.click(); }
+      else { Mixer.render(); showStation(CONSOLE[0], true); }
       if (narrow()) setSheet('peek');
     } else if (!tour) {
       requestAnimationFrame(() => select(current));
@@ -702,6 +714,12 @@
   }
   document.getElementById('v-stage').addEventListener('click', () => setView('stage'));
   document.getElementById('v-console').addEventListener('click', () => setView('console'));
+  // "See channel N in the mixer" links in the stop panels.
+  window.addEventListener('open-mixer', e => {
+    if (window.Mixer) Mixer.select(e.detail.channel);
+    setView('console');
+    consoleView.scrollTop = 0;
+  });
 
   /* ---------- deep links ---------- */
   function setHash(id) {

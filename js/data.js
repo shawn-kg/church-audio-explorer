@@ -321,11 +321,10 @@ window.STOPS = {
   },
   mac: {
     label: 'Mac mini', x: 340, y: 610, gear: 'Waves SuperRack Performer', signal: 'digital', kind: 'board',
-    what: 'A Mac mini running Waves SuperRack Performer, which hosts Waves plugins (EQs, compressors, reverbs) on the computer.',
-    flow: 'Selected channels leave the X32 digitally, run through plugins on the Mac, and come back into the same channel. This is called an insert. The round trip adds a few milliseconds of delay, set by SuperRack\'s buffer size.',
-    ours: 'To the right of the FOH X32 in the booth. Open the console view to see where the insert sits in a channel.',
-    wrong: 'If the Mac sleeps, updates or loses its connection, channels with an active insert go silent. Know how to bypass the insert on the X32.',
-    confirm: ['How audio travels between the X32 and the Mac (most likely the X-USB card).', 'Buffer size, and which plugins are on which channels.']
+    what: 'A Mac mini running Waves SuperRack Performer, which hosts Waves plugins (EQs, compressors, de-essers) on the computer.',
+    flow: 'Channels leave the X32 after the preamps through User Out onto the USB card, run through plugins on the Mac, and come back on the card. User In then patches those returns into the channels in place of the snake inputs. The round trip adds a little delay, set by SuperRack\'s buffer size.',
+    ours: 'To the right of the FOH X32 in the booth, on the X32\'s USB card. In the With Waves scene, channels 8 to 16 (the wireless mics, Joji and the four vocals) come back from SuperRack, and the livestream matrix is inserted through rack 1. Open the mixer view\'s routing page to see the patch.',
+    wrong: 'If the Mac sleeps, updates or loses the USB connection, channels 8 to 16 and the livestream go silent in the With Waves scene. Recall the Sunday Service scene (without Waves) to get them back from the snake directly.'
   },
   fohTB: {
     label: 'Booth talkback', x: 300, y: 668, gear: 'Talkback mic on the FOH X32', signal: 'mic', kind: 'source',
