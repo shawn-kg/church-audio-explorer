@@ -490,6 +490,15 @@
     section(panel, 'What it is', t.what);
     section(panel, 'What happens to the signal here', t.flow);
     section(panel, 'Our setup', t.ours);
+    if (window.SceneView) {
+      // Real settings from the Sunday scenes; switching Waves or service re-draws in place.
+      const scene = SceneView.forStop(id, partId, () => {
+        const y = panel.scrollTop;
+        renderStop(id, partId, dests);
+        panel.scrollTop = y;
+      });
+      if (scene) panel.appendChild(scene);
+    }
     section(panel, 'What goes wrong here', t.wrong);
 
     if (s.confirm) {
@@ -661,7 +670,7 @@
         panel.appendChild(h('p', 'gear', c.sub));
         section(panel, 'What it is', c.what);
         section(panel, 'What happens to the signal here', c.flow);
-        section(panel, 'Our setup', c.ours);
+        section(panel, 'Our setup', (window.SceneView && SceneView.consoleOurs(c.id)) || c.ours);
         section(panel, 'What goes wrong here', c.wrong);
         if (!b.dataset.auto) showSheet();
         delete b.dataset.auto;
