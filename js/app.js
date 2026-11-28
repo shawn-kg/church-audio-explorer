@@ -17,12 +17,12 @@
   const LABEL = {
     diKeys: 'left', diAux: 'above', diElec: 'right', diBass: 'right', diMal: 'left',
     diClick: 'left', diSpd: 'right', click: 'right', spd: 'right',
-    tbMain: 'left', tbBand: 'above', keys: 'left', aux: 'right', electric: 'below', bass: 'right', mal: 'below', joji: 'right',
-    yellow: 'below', wireless: 'right', roomL: 'above', roomR: 'right',
+    tbMain: 'left', tbBand: 'above', keys: 'left', aux: 'right', electric: 'below', bass: 'right', mal: 'below', joji: 'right', fohTB: 'right', wireless: 'above',
+    yellow: 'below', roomL: 'above', roomR: 'right',
     p16Keys: 'right', p16Aux: 'below', p16Elec: 'right', p16Bass: 'right', p16Mal: 'left', p16Drums: 'left',
     leftSub: 'below', rightSub: 'below', mainSnake: 'above', monMixer: 'below', p16d: 'below', router: 'below',
     receivers: 'below', drumSub: 'left', drumTB: 'left', kit: 'below',
-    mac: 'below', x32: 'left', amps: 'left', stream: 'below',
+    mac: 'right', x32: 'left', amps: 'left', stream: 'below', visualsP2: 'below',
     mainL: 'left', subL: 'left', monL: 'left', mainR: 'left', subR: 'right', monR: 'left'
   };
 
@@ -74,6 +74,11 @@
       if (a.id !== 'stage') el('text', { x: right ? a.x + a.w - 12 : a.x + 12, y: bottom ? a.y + a.h - 14 : a.y + 24, 'text-anchor': right ? 'end' : 'start' }, g).textContent = a.label;
     }
     el('line', { class: 'front', x1: 115, y1: 405, x2: 765, y2: 405 }, root);
+    for (const l of (window.LANDMARKS || [])) {
+      const g = el('g', { class: 'landmark' }, root);
+      el('rect', { x: l.x, y: l.y, width: l.w, height: l.h, rx: 4 }, g);
+      el('text', { x: l.x + l.w / 2, y: 424, 'text-anchor': 'middle' }, g).textContent = l.label;
+    }
     el('text', { class: 'note', x: 930, y: 520, 'text-anchor': 'middle' }, root).textContent = 'Congregation';
 
     const kit = el('g', { class: 'kit' }, root);
@@ -362,21 +367,27 @@
     };
     up(id);
     down(id);
-    if (!reachesHub) return { on, dests: [] };
+    // Wedges and the visuals P2 are mixed on the monitor X32 and come back to FOH over AES50.
+    const rev = new Set();
+    if (STOPS[id].fedBy) { const i = wireIndex(HUB, STOPS[id].fedBy); if (i >= 0) { on.add(i); rev.add(i); } }
+    if (id === 'monMixer') DESTINATIONS.monitor.wires.forEach(([f, t]) => { const i = wireIndex(f, t); if (i >= 0) on.add(i); });
+    if (!reachesHub) return { on, dests: [], rev };
     const dests = new Set();
     sources.forEach(src => (SENDS[src] || SENDS.default).forEach(k => dests.add(k)));
     const list = Object.keys(DESTINATIONS).filter(k => dests.has(k));
     addDests(list);
-    return { on, dests: list };
+    return { on, dests: list, rev };
   }
 
-  function light(onSet, selected) {
+  // `rev` lists cables whose signal runs against the way they are drawn (the AES50 return from the monitor X32).
+  function light(onSet, selected, rev = new Set()) {
     svg.classList.toggle('focus', !!onSet);
     const lit = new Set(selected ? [selected] : []);
     for (const w of wires) {
       const on = !!onSet && onSet.has(w.i);
       w.el.classList.toggle('on', on);
       w.pulse.classList.toggle('on', on);
+      w.pulse.classList.toggle('rev', on && rev.has(w.i));
       if (on) { lit.add(w.from); lit.add(w.to); }
     }
     for (const id in STOPS) {
@@ -570,7 +581,7 @@
     openDest = null;
     const route = routeOf(id);
     const chain = route.on;
-    const lit = light(chain, id);
+    const lit = light(chain, id, route.rev);
     renderStop(id, null, route.dests);
     setHash(id);
     showSheet();

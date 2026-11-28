@@ -28,8 +28,13 @@ window.AREAS = [
   { id: 'side',  label: 'Side space',          x: 10,  y: 60,  w: 95,  h: 345 },
   { id: 'stage', label: 'Stage',               x: 115, y: 60,  w: 650, h: 345 },
   { id: 'snake', label: 'Snake room',          x: 810, y: 60,  w: 290, h: 155 },
-  { id: 'drums', label: 'Drum cage',           x: 810, y: 230, w: 290, h: 175, door: [810, 320, 810, 360] },
+  { id: 'drums', label: 'Drum cage',           x: 810, y: 230, w: 290, h: 175, door: [810, 238, 810, 278] },
   { id: 'foh',   label: 'FOH booth',           x: 150, y: 570, w: 360, h: 130 }
+];
+
+/* Landmarks drawn for orientation; they are not clickable. */
+window.LANDMARKS = [
+  { id: 'pulpit', label: 'Pulpit', x: 395, y: 368, w: 50, h: 30 }
 ];
 
 const VOCAL = (name, ch, sub, who) => ({
@@ -115,14 +120,14 @@ window.STOPS = {
     wrong: 'Silent: 48V is off. Hum: try the ground lift. The thru jack can feed a bass amp if one is added.'
   },
   mal: {
-    label: 'Malayalam keys', short: 'Mal keys', x: 705, y: 345, ch: [31, 32], gear: 'Stereo keyboard rig', signal: 'inst', kind: 'source',
-    what: 'The keyboard for Malayalam worship, at the right of the stage just in front of the drum cage entrance, facing the middle of the stage.',
+    label: 'Malayalam keys', short: 'Mal keys', x: 725, y: 245, ch: [31, 32], gear: 'Stereo keyboard rig', signal: 'inst', kind: 'source',
+    what: 'The keyboard for Malayalam worship, at the right of the stage near the bass, just in front of the drum cage entrance, facing the middle of the stage.',
     flow: 'Stereo unbalanced 1/4" outputs into two mono DIs.',
-    ours: 'Into two mono Radial DIs just behind it, then around the edge of the stage to the right sub snake on channels 31 and 32. The player has their own P16.',
+    ours: 'Into two mono Radial DIs just behind it, then around the edge of the stage to the right sub snake on channels 31 and 32. The player has their own P16. During English worship, channels 31 and 32 are sometimes used for tracks instead.',
     wrong: 'Same as the other keys: check for mono output mode, and use the ground lift for hum.'
   },
   diMal: {
-    label: 'DIs', x: 728, y: 318, ch: [31, 32], gear: 'Two Radial mono DIs', signal: 'mic', kind: 'di',
+    label: 'DIs', x: 750, y: 215, ch: [31, 32], gear: 'Two Radial mono DIs', signal: 'mic', kind: 'di',
     what: 'Two mono DI boxes, one for each side of the Malayalam keys.',
     flow: 'Each converts one unbalanced output into one balanced, mic-level XLR signal.',
     ours: 'Feed channels 31 and 32 on the right sub snake.',
@@ -144,11 +149,11 @@ window.STOPS = {
     wrong: 'Heard in the room: the channel is assigned to the main mix.'
   },
   joji: {
-    label: 'Joji', x: 470, y: 370, ch: [12], gear: 'Shure KSM9', signal: 'mic', kind: 'source',
+    label: 'Joji', x: 480, y: 372, ch: [12], gear: 'Shure KSM9', signal: 'mic', kind: 'source',
     what: 'A handheld condenser vocal mic, used by a singer who brings his own.',
-    flow: 'Unlike the 58s, a condenser has electronics inside that need 48V phantom power from the console. It is more detailed and more sensitive, so it needs less gain.',
-    ours: 'Ch 12, at the front of the stage. Its cable runs around the edge of the stage to the right sub snake. The KSM9 has a switch for cardioid or supercardioid pickup.',
-    wrong: 'Silent: 48V phantom power is off on channel 12. Because it is more sensitive than a 58, it can feed back sooner in a wedge.'
+    flow: 'Unlike the 58s, a condenser has electronics inside that need power. Joji\'s own interface powers it, so 48V phantom power stays off on channel 12 at the X32. It is more detailed and more sensitive than a 58, so it needs less gain.',
+    ours: 'Ch 12, at the front of the stage, through Joji\'s own interface. Its cable runs around the edge of the stage to the right sub snake. He has his own in-ear mix (Joji Bus on the monitor X32).',
+    wrong: 'Silent: check that his interface is on and its output is up before touching the X32. Because the KSM9 is more sensitive than a 58, it can feed back sooner in a wedge.'
   },
   blue: Object.assign(VOCAL('Blue', 15, 'right sub snake', 'blue'), { x: 565, y: 300 }),
   yellow: Object.assign(VOCAL('Yellow', 16, 'right sub snake', 'yellow'), { x: 648, y: 300 }),
@@ -179,10 +184,10 @@ window.STOPS = {
     confirm: ['Rode model.']
   },
   wireless: {
-    label: 'Wireless 1–4', x: 300, y: 360, ch: [8, 9, 10, 11], gear: 'Sennheiser e835 handhelds', signal: 'wireless', kind: 'source',
+    label: 'Wireless 1–4', x: 420, y: 383, ch: [8, 9, 10, 11], gear: 'Sennheiser e835 handhelds', signal: 'wireless', kind: 'source',
     what: 'Four wireless handheld mics for speaking: preaching, announcements, readings.',
     flow: 'The e835 capsule is a dynamic, cardioid mic. A transmitter in the handle sends the signal by radio to a matching receiver in the snake room, which turns it back into an XLR signal.',
-    ours: 'Wireless 1 to 4 on channels 8 to 11, usually spoken into from the stage. The receivers live in the snake room and plug directly into the main snake.',
+    ours: 'Wireless 1 to 4 on channels 8 to 11, usually spoken into at the pulpit or elsewhere on the stage. One is labeled Pastor Mic on the X32. The receivers live in the snake room and plug directly into the main snake.',
     wrong: 'Dead batteries are the number one problem: fresh batteries every service. Dropouts happen when a body or wall blocks the radio path.',
     confirm: ['Wireless system model and frequency band.']
   },
@@ -223,7 +228,7 @@ window.STOPS = {
     label: 'SPD', x: 845, y: 385, ch: [7], gear: 'Sample pad', signal: 'inst', kind: 'source',
     what: 'An electronic sample pad the drummer plays for extra sounds.',
     flow: 'A 1/4" output into a Behringer DI. From the DI it skips the drum sub snake and runs straight to the main snake.',
-    ours: 'Ch 7.',
+    ours: 'Ch 7, labeled "Shakers" on the FOH X32. It feeds the band subgroup, so it reaches the PA and the stream. It is not sent to the monitor mixer: channel 7 there carries the booth talkback instead.',
     wrong: 'Very loud hits: the pad\'s output level is set too high, so turn it down at the pad, not just at the console.'
   },
   diSpd: {
@@ -268,9 +273,9 @@ window.STOPS = {
     label: 'Monitor mixer', x: 990, y: 115, gear: 'Behringer X32', signal: 'digital', kind: 'hub',
     what: 'A second mixer that builds what the musicians and singers hear on stage, separately from what the congregation hears.',
     flow: 'It receives all 32 inputs digitally from the FOH X32 over AES50, after the FOH preamps. Gain is set once, at FOH, so a gain change at FOH also changes every monitor mix.',
-    ours: 'An X32, at the front of the snake room with the router and P16-D to its left, and the main snake below it. It builds a mono bus for each of the five singers, feeds the P16 system, and connects to a router so singers can adjust their own mix from MX-Bus or MX-Q.',
+    ours: 'An X32, at the front of the snake room with the router and P16-D to its left, and the main snake below it. It builds a mono bus for each of the five singers, feeds the P16 system, and connects to a router so singers can adjust their own mix from MX-Bus or MX-Q. It also builds the Floor L/R wedge mixes and the visuals team\'s mix, and sends them back to FOH over the same AES50 cable to be played out there.',
     wrong: 'All monitors suddenly louder or quieter: someone changed gain at FOH. Monitors silent but FOH fine: check the AES50 cable and the monitor mixer\'s input routing.',
-    confirm: ['Which X32 model (full, Compact, Producer or Rack).', 'Which bus feeds each singer.']
+    confirm: ['Which X32 model (full, Compact, Producer or Rack).']
   },
   p16d: {
     label: 'P16-D', x: 835, y: 115, gear: 'Behringer P16-D', signal: 'digital', kind: 'hub',
@@ -302,7 +307,7 @@ window.STOPS = {
   p16Aux:   { label: 'P16', x: 135, y: 215, gear: 'Behringer P16-M', signal: 'digital', kind: 'p16', for: 'aux keys', what: 'The aux keys player\'s personal mixer.', ours: 'Behind the aux keys and to the left. Daisy-chained from the keys P16, so it depends on that one staying connected.' },
   p16Elec:  { label: 'P16', x: 480, y: 130, gear: 'Behringer P16-M', signal: 'digital', kind: 'p16', for: 'electric', what: 'The electric guitarist\'s personal mixer.', ours: 'Fed from the P16-D.' },
   p16Bass:  { label: 'P16', x: 720, y: 120, gear: 'Behringer P16-M', signal: 'digital', kind: 'p16', for: 'bass', what: 'The bassist\'s personal mixer.', ours: 'Fed from the P16-D.' },
-  p16Mal:   { label: 'P16', x: 735, y: 290, gear: 'Behringer P16-M', signal: 'digital', kind: 'p16', for: 'Malayalam keys', what: 'The Malayalam keys player\'s personal mixer.', ours: 'Behind and to the right of the Malayalam keys. Fed from the P16-D.' },
+  p16Mal:   { label: 'P16', x: 757, y: 185, gear: 'Behringer P16-M', signal: 'digital', kind: 'p16', for: 'Malayalam keys', what: 'The Malayalam keys player\'s personal mixer.', ours: 'Behind and to the right of the Malayalam keys. Fed from the P16-D.' },
   p16Drums: { label: 'P16', x: 1080, y: 250, gear: 'Behringer P16-M', signal: 'digital', kind: 'p16', for: 'drums', what: 'The drummer\'s personal mixer.', ours: 'On the right side of the drum cage. Fed from the P16-D.' },
 
   /* ---------- FOH ---------- */
@@ -322,11 +327,18 @@ window.STOPS = {
     wrong: 'If the Mac sleeps, updates or loses its connection, channels with an active insert go silent. Know how to bypass the insert on the X32.',
     confirm: ['How audio travels between the X32 and the Mac (most likely the X-USB card).', 'Buffer size, and which plugins are on which channels.']
   },
+  fohTB: {
+    label: 'Booth talkback', x: 300, y: 668, gear: 'Talkback mic on the FOH X32', signal: 'mic', kind: 'source',
+    what: 'The sound team\'s talkback mic, plugged into the FOH X32\'s talkback input in the booth.',
+    flow: 'It is not one of the 32 stage inputs. The FOH X32 sends it to the monitor X32 over AES50, where it arrives on channel 7.',
+    ours: 'Lets the sound team talk to the band and singers in their in-ears and P16s without the congregation hearing.',
+    wrong: 'Band can\'t hear the booth: check the talkback button on the FOH X32 and channel 7 on the monitor X32.'
+  },
   amps: {
     label: 'Amps', x: 210, y: 660, gear: 'Power amplifiers', signal: 'line', kind: 'board',
     what: 'The amplifiers for the mains, subs and stage monitors, in the rack below the FOH mixer.',
     flow: 'The console puts out line level, a signal strong enough to travel down a cable but far too weak to move a speaker. An amp boosts it to speaker level, which carries real power.',
-    ours: 'Below the FOH X32. They feed the left and right mains, both subs, and the two stage wedges.',
+    ours: 'Below the FOH X32. They feed the left and right mains and both subs from the FOH mix, and the two stage wedges from the Floor L/R mixes that come back from the monitor X32.',
     wrong: 'One speaker silent: check that amp channel\'s power, its clip and protect lights, and its speaker cable. Never unplug a speaker cable while the amp is on and loud.',
     confirm: ['Amp models, and which amp channel feeds which speaker.']
   },
@@ -374,17 +386,24 @@ window.STOPS = {
     label: 'Wedge L', x: 140, y: 390, gear: 'Stage monitor', signal: 'line', kind: 'out',
     what: 'A floor wedge on the left side of the stage, facing the center.',
     flow: 'A wedge points back at the performers so they can hear themselves. It plays its own monitor mix, not the room mix.',
-    ours: 'On the front edge of the stage at the left, facing center. Powered from the monitor amp at FOH.',
+    ours: 'On the front edge of the stage at the left, facing center. Its mix is Floor L, built on the monitor X32, sent back to FOH over AES50, and out of the FOH X32 to the floor amps.',
     wrong: 'Wedges are the most common source of feedback. Keep vocal mics pointed away from them, and turn the wedge down before turning anything else up.',
-    confirm: ['Which console and bus builds the wedge mixes.']
+    fedBy: 'monMixer'
   },
   monR: {
     label: 'Wedge R', x: 740, y: 390, gear: 'Stage monitor', signal: 'line', kind: 'out',
     what: 'A floor wedge on the right side of the stage, facing the center.',
     flow: 'Plays a monitor mix back toward the performers on the right side.',
-    ours: 'On the front edge of the stage at the right, facing center. Powered from the monitor amp at FOH.',
-    wrong: 'Ringing on stage: pull the wedge down first.',
-    confirm: ['Which console and bus builds the wedge mixes.']
+    ours: 'On the front edge of the stage at the right, facing center. Its mix is Floor R, built on the monitor X32, sent back to FOH over AES50, and out of the FOH X32 to the floor amps.',
+    wrong: 'Ringing on stage: pull the wedge down first, on the monitor X32 (Floor R), not at FOH.',
+    fedBy: 'monMixer'
+  },
+  visualsP2: {
+    label: 'Visuals P2', x: 560, y: 628, gear: 'Behringer P2 personal monitor', signal: 'line', kind: 'out', fedBy: 'monMixer',
+    what: 'A small headphone amp for the visuals team, so they can hear worship and talkback while they run the screens.',
+    flow: 'Its mix is built on the monitor X32 (the Monitor Mix bus, with the talkbacks turned up), sent back to FOH over AES50, and played out of an FOH X32 output into the P2.',
+    ours: 'With the visuals team, just to the right of the FOH booth. Fed from the monitor X32\'s Monitor Mix bus, through the FOH X32.',
+    wrong: 'Visuals can\'t hear: check the P2\'s volume and power first, then the Monitor Mix bus on the monitor X32.'
   }
 };
 
@@ -400,9 +419,9 @@ window.WIRES = [
   ['green', 'leftSub', 'mic', [[318, 300], [318, 75]]],
   // into the right sub snake (back of stage, between electric and bass)
   ['diBass', 'rightSub', 'mic'], ['tbMain', 'rightSub', 'mic'],
-  ['diMal', 'rightSub', 'mic', [[774, 318], [774, 61], [570, 61]]],
+  ['diMal', 'rightSub', 'mic', [[774, 215], [774, 61], [570, 61]]],
   ['tbBand', 'rightSub', 'mic', [[260, 150], [260, 58], [555, 58]]],
-  ['joji', 'rightSub', 'mic', [[470, 400], [770, 400], [770, 58], [565, 58]]],
+  ['joji', 'rightSub', 'mic', [[480, 400], [770, 400], [770, 58], [565, 58]]],
   ['blue', 'rightSub', 'mic'],
   ['yellow', 'rightSub', 'mic', [[648, 280], [580, 280], [580, 75]]],
   // drum cage
@@ -418,8 +437,10 @@ window.WIRES = [
   ['wireless', 'receivers', 'wireless'], ['receivers', 'mainSnake', 'mic'],
   // to FOH, back of the room left of center
   ['mainSnake', 'x32', 'mic', [[980, 222], [1112, 222], [1112, 585], [230, 585], [230, 610]]],
+  ['fohTB', 'x32', 'mic', [[300, 640], [230, 640]]],
   ['x32', 'mac', 'digital', null, true],
   ['x32', 'amps', 'line'], ['x32', 'stream', 'line', [[240, 650]]],
+  ['x32', 'visualsP2', 'line', [[250, 628]]],
   // amps to the speakers and wedges
   ['amps', 'mainL', 'line', [[120, 660], [120, 425]]],
   ['amps', 'subL', 'line', [[120, 660], [120, 450]]],
@@ -428,13 +449,14 @@ window.WIRES = [
   ['amps', 'subR', 'line', [[210, 708], [795, 708]]],
   ['amps', 'monR', 'line', [[210, 708], [760, 708], [760, 390]]],
   // monitor world
-  ['x32', 'monMixer', 'digital', [[196, 610], [196, 555], [1124, 555], [1124, 115]]],
+  // AES50 runs both ways: inputs to the monitor X32, and its wedge and visuals mixes back to FOH.
+  ['x32', 'monMixer', 'digital', [[196, 610], [196, 555], [1124, 555], [1124, 115]], true],
   ['router', 'monMixer', 'digital'],
   ['monMixer', 'p16d', 'digital', [[975, 92], [835, 92]]],
   ['p16d', 'p16Keys', 'digital', [[820, 115], [820, 36], [150, 36]]], ['p16Keys', 'p16Aux', 'digital'],
   ['p16d', 'p16Elec', 'digital', [[820, 115], [820, 36], [480, 36]]],
   ['p16d', 'p16Bass', 'digital', [[820, 115], [820, 36], [720, 36]]],
-  ['p16d', 'p16Mal', 'digital', [[820, 115], [820, 36], [735, 36]]],
+  ['p16d', 'p16Mal', 'digital', [[820, 115], [820, 36], [757, 36]]],
   ['p16d', 'p16Drums', 'digital', [[860, 115], [860, 244], [1080, 244]]],
   ['monMixer', 'xvive', 'monitor', [[990, 30], [58, 30]]],
   ['xvive', 'red', 'wireless'], ['xvive', 'green', 'wireless'], ['xvive', 'joji', 'wireless'],
@@ -459,12 +481,14 @@ window.DESTINATIONS = {
   },
   monitor: {
     label: 'Monitors',
-    note: 'the monitor mixer, every singer\'s in-ears and every P16',
+    note: 'the monitor mixer, every singer\'s in-ears, every P16, the floor wedges and the visuals P2',
     wires: [
       ['x32', 'monMixer'], ['monMixer', 'xvive'],
       ['xvive', 'red'], ['xvive', 'green'], ['xvive', 'joji'], ['xvive', 'blue'], ['xvive', 'yellow'],
       ['monMixer', 'p16d'], ['p16d', 'p16Keys'], ['p16Keys', 'p16Aux'], ['p16d', 'p16Elec'],
-      ['p16d', 'p16Bass'], ['p16d', 'p16Mal'], ['p16d', 'p16Drums']
+      ['p16d', 'p16Bass'], ['p16d', 'p16Mal'], ['p16d', 'p16Drums'],
+      // Mixes built on the monitor X32 that come back to FOH over AES50:
+      ['x32', 'amps'], ['amps', 'monL'], ['amps', 'monR'], ['x32', 'visualsP2']
     ]
   }
 };
@@ -473,7 +497,9 @@ window.DESTINATIONS = {
 window.SENDS = {
   default: ['main', 'stream', 'monitor'],
   // Talkbacks and click are for the band only.
-  tbMain: ['monitor'], tbBand: ['monitor'], drumTB: ['monitor'], click: ['monitor'],
+  tbMain: ['monitor'], tbBand: ['monitor'], drumTB: ['monitor'], fohTB: ['monitor'], click: ['monitor'],
+  // The SPD reaches the PA and stream; monitor channel 7 carries the booth talkback instead.
+  spd: ['main', 'stream'],
   // Room mics feed only the livestream.
   roomL: ['stream'], roomR: ['stream']
 };

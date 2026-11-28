@@ -91,6 +91,8 @@ button.dest:focus-visible { outline: 2px solid var(--mic); outline-offset: 2px; 
 .grid line { stroke: var(--grid); stroke-width: 1; }
 .front { stroke: #2c3e5a; stroke-width: 3; }
 .door { stroke: var(--bg); stroke-width: 5; }
+.landmark rect { fill: #1a2234; stroke: #34445e; stroke-width: 1.5; }
+.landmark text { fill: #7d8ea6; font: 500 15px Inter, sans-serif; }
 .note { fill: #5f718a; font: 500 15px Inter, sans-serif; }
 
 .wire { fill: none; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; opacity: .55; transition: opacity .2s; }
@@ -104,6 +106,7 @@ button.dest:focus-visible { outline: 2px solid var(--mic); outline-offset: 2px; 
 svg.focus .wire { opacity: .1; }
 svg.focus .wire.on { opacity: 1; filter: url(#glow); }
 svg.focus .pulse.on { opacity: 1; stroke: #fff; animation: flow 1.1s linear infinite; }
+svg.focus .pulse.on.rev { animation-direction: reverse; }
 @keyframes flow { to { stroke-dashoffset: -28; } }
 
 .node { cursor: pointer; }
