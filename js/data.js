@@ -402,9 +402,8 @@ window.STOPS = {
     label: 'Visuals P2', x: 560, y: 628, gear: 'Behringer P2 personal monitor', signal: 'line', kind: 'out', fedBy: 'monMixer',
     what: 'A small headphone amp for the visuals team, so they can hear worship and talkback while they run the screens.',
     flow: 'Its mix is built on the monitor X32 (the Monitor Mix bus, with the talkbacks turned up), sent back to FOH over AES50, and played out of an FOH X32 output into the P2.',
-    ours: 'Fed from the monitor X32\'s Monitor Mix bus, through the FOH X32.',
-    wrong: 'Visuals can\'t hear: check the P2\'s volume and power first, then the Monitor Mix bus on the monitor X32.',
-    confirm: ['Where the visuals team sits.']
+    ours: 'With the visuals team, just to the right of the FOH booth. Fed from the monitor X32\'s Monitor Mix bus, through the FOH X32.',
+    wrong: 'Visuals can\'t hear: check the P2\'s volume and power first, then the Monitor Mix bus on the monitor X32.'
   }
 };
 
