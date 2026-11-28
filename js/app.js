@@ -17,8 +17,8 @@
   const LABEL = {
     diKeys: 'left', diAux: 'above', diElec: 'right', diBass: 'right', diMal: 'left',
     diClick: 'left', diSpd: 'right', click: 'right', spd: 'right',
-    tbMain: 'left', tbBand: 'above', keys: 'left', aux: 'right', electric: 'below', bass: 'right', mal: 'below', joji: 'right',
-    yellow: 'below', wireless: 'right', roomL: 'above', roomR: 'right',
+    tbMain: 'left', tbBand: 'above', keys: 'left', aux: 'right', electric: 'below', bass: 'right', mal: 'below', joji: 'right', fohTB: 'right', wireless: 'above',
+    yellow: 'below', roomL: 'above', roomR: 'right',
     p16Keys: 'right', p16Aux: 'below', p16Elec: 'right', p16Bass: 'right', p16Mal: 'left', p16Drums: 'left',
     leftSub: 'below', rightSub: 'below', mainSnake: 'above', monMixer: 'below', p16d: 'below', router: 'below',
     receivers: 'below', drumSub: 'left', drumTB: 'left', kit: 'below',
@@ -74,6 +74,11 @@
       if (a.id !== 'stage') el('text', { x: right ? a.x + a.w - 12 : a.x + 12, y: bottom ? a.y + a.h - 14 : a.y + 24, 'text-anchor': right ? 'end' : 'start' }, g).textContent = a.label;
     }
     el('line', { class: 'front', x1: 115, y1: 405, x2: 765, y2: 405 }, root);
+    for (const l of (window.LANDMARKS || [])) {
+      const g = el('g', { class: 'landmark' }, root);
+      el('rect', { x: l.x, y: l.y, width: l.w, height: l.h, rx: 4 }, g);
+      el('text', { x: l.x + l.w / 2, y: 424, 'text-anchor': 'middle' }, g).textContent = l.label;
+    }
     el('text', { class: 'note', x: 930, y: 520, 'text-anchor': 'middle' }, root).textContent = 'Congregation';
 
     const kit = el('g', { class: 'kit' }, root);
