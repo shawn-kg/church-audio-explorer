@@ -273,9 +273,9 @@ window.STOPS = {
     label: 'Monitor mixer', x: 990, y: 115, gear: 'Behringer X32', signal: 'digital', kind: 'hub',
     what: 'A second mixer that builds what the musicians and singers hear on stage, separately from what the congregation hears.',
     flow: 'It receives all 32 inputs digitally from the FOH X32 over AES50, after the FOH preamps. Gain is set once, at FOH, so a gain change at FOH also changes every monitor mix.',
-    ours: 'An X32, at the front of the snake room with the router and P16-D to its left, and the main snake below it. It builds a mono bus for each of the five singers, feeds the P16 system, and connects to a router so singers can adjust their own mix from MX-Bus or MX-Q.',
+    ours: 'An X32, at the front of the snake room with the router and P16-D to its left, and the main snake below it. It builds a mono bus for each of the five singers, feeds the P16 system, and connects to a router so singers can adjust their own mix from MX-Bus or MX-Q. It also builds the Floor L/R wedge mixes and the visuals team\'s mix, and sends them back to FOH over the same AES50 cable to be played out there.',
     wrong: 'All monitors suddenly louder or quieter: someone changed gain at FOH. Monitors silent but FOH fine: check the AES50 cable and the monitor mixer\'s input routing.',
-    confirm: ['Which X32 model (full, Compact, Producer or Rack).', 'Which bus feeds each singer.']
+    confirm: ['Which X32 model (full, Compact, Producer or Rack).']
   },
   p16d: {
     label: 'P16-D', x: 835, y: 115, gear: 'Behringer P16-D', signal: 'digital', kind: 'hub',
@@ -338,7 +338,7 @@ window.STOPS = {
     label: 'Amps', x: 210, y: 660, gear: 'Power amplifiers', signal: 'line', kind: 'board',
     what: 'The amplifiers for the mains, subs and stage monitors, in the rack below the FOH mixer.',
     flow: 'The console puts out line level, a signal strong enough to travel down a cable but far too weak to move a speaker. An amp boosts it to speaker level, which carries real power.',
-    ours: 'Below the FOH X32. They feed the left and right mains, both subs, and the two stage wedges.',
+    ours: 'Below the FOH X32. They feed the left and right mains and both subs from the FOH mix, and the two stage wedges from the Floor L/R mixes that come back from the monitor X32.',
     wrong: 'One speaker silent: check that amp channel\'s power, its clip and protect lights, and its speaker cable. Never unplug a speaker cable while the amp is on and loud.',
     confirm: ['Amp models, and which amp channel feeds which speaker.']
   },
@@ -386,17 +386,25 @@ window.STOPS = {
     label: 'Wedge L', x: 140, y: 390, gear: 'Stage monitor', signal: 'line', kind: 'out',
     what: 'A floor wedge on the left side of the stage, facing the center.',
     flow: 'A wedge points back at the performers so they can hear themselves. It plays its own monitor mix, not the room mix.',
-    ours: 'On the front edge of the stage at the left, facing center. Powered from the monitor amp at FOH.',
+    ours: 'On the front edge of the stage at the left, facing center. Its mix is Floor L, built on the monitor X32, sent back to FOH over AES50, and out of the FOH X32 to the floor amps.',
     wrong: 'Wedges are the most common source of feedback. Keep vocal mics pointed away from them, and turn the wedge down before turning anything else up.',
-    confirm: ['Which console and bus builds the wedge mixes.']
+    fedBy: 'monMixer'
   },
   monR: {
     label: 'Wedge R', x: 740, y: 390, gear: 'Stage monitor', signal: 'line', kind: 'out',
     what: 'A floor wedge on the right side of the stage, facing the center.',
     flow: 'Plays a monitor mix back toward the performers on the right side.',
-    ours: 'On the front edge of the stage at the right, facing center. Powered from the monitor amp at FOH.',
-    wrong: 'Ringing on stage: pull the wedge down first.',
-    confirm: ['Which console and bus builds the wedge mixes.']
+    ours: 'On the front edge of the stage at the right, facing center. Its mix is Floor R, built on the monitor X32, sent back to FOH over AES50, and out of the FOH X32 to the floor amps.',
+    wrong: 'Ringing on stage: pull the wedge down first, on the monitor X32 (Floor R), not at FOH.',
+    fedBy: 'monMixer'
+  },
+  visualsP2: {
+    label: 'Visuals P2', x: 560, y: 628, gear: 'Behringer P2 personal monitor', signal: 'line', kind: 'out', fedBy: 'monMixer',
+    what: 'A small headphone amp for the visuals team, so they can hear worship and talkback while they run the screens.',
+    flow: 'Its mix is built on the monitor X32 (the Monitor Mix bus, with the talkbacks turned up), sent back to FOH over AES50, and played out of an FOH X32 output into the P2.',
+    ours: 'Fed from the monitor X32\'s Monitor Mix bus, through the FOH X32.',
+    wrong: 'Visuals can\'t hear: check the P2\'s volume and power first, then the Monitor Mix bus on the monitor X32.',
+    confirm: ['Where the visuals team sits.']
   }
 };
 
@@ -433,6 +441,7 @@ window.WIRES = [
   ['fohTB', 'x32', 'mic', [[300, 640], [230, 640]]],
   ['x32', 'mac', 'digital', null, true],
   ['x32', 'amps', 'line'], ['x32', 'stream', 'line', [[240, 650]]],
+  ['x32', 'visualsP2', 'line', [[250, 628]]],
   // amps to the speakers and wedges
   ['amps', 'mainL', 'line', [[120, 660], [120, 425]]],
   ['amps', 'subL', 'line', [[120, 660], [120, 450]]],
@@ -441,7 +450,8 @@ window.WIRES = [
   ['amps', 'subR', 'line', [[210, 708], [795, 708]]],
   ['amps', 'monR', 'line', [[210, 708], [760, 708], [760, 390]]],
   // monitor world
-  ['x32', 'monMixer', 'digital', [[196, 610], [196, 555], [1124, 555], [1124, 115]]],
+  // AES50 runs both ways: inputs to the monitor X32, and its wedge and visuals mixes back to FOH.
+  ['x32', 'monMixer', 'digital', [[196, 610], [196, 555], [1124, 555], [1124, 115]], true],
   ['router', 'monMixer', 'digital'],
   ['monMixer', 'p16d', 'digital', [[975, 92], [835, 92]]],
   ['p16d', 'p16Keys', 'digital', [[820, 115], [820, 36], [150, 36]]], ['p16Keys', 'p16Aux', 'digital'],
@@ -472,12 +482,14 @@ window.DESTINATIONS = {
   },
   monitor: {
     label: 'Monitors',
-    note: 'the monitor mixer, every singer\'s in-ears and every P16',
+    note: 'the monitor mixer, every singer\'s in-ears, every P16, the floor wedges and the visuals P2',
     wires: [
       ['x32', 'monMixer'], ['monMixer', 'xvive'],
       ['xvive', 'red'], ['xvive', 'green'], ['xvive', 'joji'], ['xvive', 'blue'], ['xvive', 'yellow'],
       ['monMixer', 'p16d'], ['p16d', 'p16Keys'], ['p16Keys', 'p16Aux'], ['p16d', 'p16Elec'],
-      ['p16d', 'p16Bass'], ['p16d', 'p16Mal'], ['p16d', 'p16Drums']
+      ['p16d', 'p16Bass'], ['p16d', 'p16Mal'], ['p16d', 'p16Drums'],
+      // Mixes built on the monitor X32 that come back to FOH over AES50:
+      ['x32', 'amps'], ['amps', 'monL'], ['amps', 'monR'], ['x32', 'visualsP2']
     ]
   }
 };

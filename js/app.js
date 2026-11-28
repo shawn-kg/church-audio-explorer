@@ -22,7 +22,7 @@
     p16Keys: 'right', p16Aux: 'below', p16Elec: 'right', p16Bass: 'right', p16Mal: 'left', p16Drums: 'left',
     leftSub: 'below', rightSub: 'below', mainSnake: 'above', monMixer: 'below', p16d: 'below', router: 'below',
     receivers: 'below', drumSub: 'left', drumTB: 'left', kit: 'below',
-    mac: 'below', x32: 'left', amps: 'left', stream: 'below',
+    mac: 'right', x32: 'left', amps: 'left', stream: 'below', visualsP2: 'below',
     mainL: 'left', subL: 'left', monL: 'left', mainR: 'left', subR: 'right', monR: 'left'
   };
 
@@ -367,6 +367,9 @@
     };
     up(id);
     down(id);
+    // Wedges and the visuals P2 are mixed on the monitor X32 and come back to FOH over AES50.
+    if (STOPS[id].fedBy) { const i = wireIndex(HUB, STOPS[id].fedBy); if (i >= 0) on.add(i); }
+    if (id === 'monMixer') DESTINATIONS.monitor.wires.forEach(([f, t]) => { const i = wireIndex(f, t); if (i >= 0) on.add(i); });
     if (!reachesHub) return { on, dests: [] };
     const dests = new Set();
     sources.forEach(src => (SENDS[src] || SENDS.default).forEach(k => dests.add(k)));
