@@ -3,6 +3,7 @@
   [[Button]] marks a Stream Deck button. Each step can carry:
     why  – a short reason, shown when the step is opened
     show – {stop: 'id'} to highlight it on the stage map, or {ch: n} / {mtx: n|'main'} to open the mixer
+    go   – the id of another checklist (or 'notes') to link to; go2 adds a second link
   Passwords are never written here: ask the audio lead.
 */
 window.GUIDE = {
@@ -45,7 +46,7 @@ window.GUIDE = {
         {
           title: 'Quick start',
           steps: [
-            { t: 'Do Set up first, with [[Load English Ears]].' },
+            { t: 'Do Set up first, with [[Load English Ears]].', go: 'setup' },
             { t: 'Line check one input at a time: vocals, then keys, guitar and bass DIs, then drums.' },
             { t: 'Name the vocalists on the console (Setup → Name/Icon). Rename Aux Keys and Electric too: who plays them changes week to week.' },
             { t: 'Set gain before touching faders. Using talkback, ask each person to play or sing their loudest.', show: { ch: 13 } },
@@ -83,8 +84,8 @@ window.GUIDE = {
             { t: 'Press [[Save Sunday Scene]], then [[Save English Ears]].', why: 'Saves the band\'s monitor changes so Sunday starts where practice ended.' },
             { t: 'Return faders to their safe start positions.' },
             { t: 'Charge the wireless packs or swap batteries.', show: { stop: 'wireless' } },
-            { t: 'Write down what worked and what didn\'t for Sunday (Notes tab).' },
-            { t: 'Power off (Power off tab).' }
+            { t: 'Write down what worked and what didn\'t for Sunday.', go: 'notes' },
+            { t: 'Power off.', go: 'off' }
           ]
         }
       ]
@@ -96,7 +97,7 @@ window.GUIDE = {
         {
           title: 'Before the service',
           steps: [
-            { t: 'Do Set up.' },
+            { t: 'Do Set up.', go: 'setup' },
             { t: 'Soundcheck: lead vocal, backing vocals, then instruments.' },
             { t: 'Using Waves? Press [[Waves]] and check every signal still comes through.', show: { stop: 'mac' } },
             { t: 'Ask visuals to open Spotify on their computer, then press [[Play Spotify]]. Music should fade in and the button change to Pause Spotify.', why: 'Playback comes from the visuals Mac mini on Aux In 5–6.', show: { stop: 'visualsP2' } },
@@ -156,7 +157,7 @@ window.GUIDE = {
           steps: [
             { t: 'Mute channels before anyone unplugs.' },
             { t: 'Collect all wireless mics.', show: { stop: 'wireless' } },
-            { t: 'Note anything to fix (Notes tab).' }
+            { t: 'Note anything to fix.', go: 'notes' }
           ]
         }
       ]
@@ -241,7 +242,7 @@ window.GUIDE = {
             { t: 'Press [[Pause Spotify]] to fade out and mute the aux.' },
             { t: 'Press [[Save Sunday Scene]].' },
             { t: 'Wireless batteries back in the charger. Wipe down the handhelds.', show: { stop: 'wireless' } },
-            { t: 'Note anything to fix (Notes tab), then power off.' }
+            { t: 'Note anything to fix, then power off.', go: 'notes', go2: 'off' }
           ]
         }
       ]

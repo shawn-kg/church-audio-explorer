@@ -39,6 +39,13 @@ window.Guide = (() => {
     });
     return b;
   }
+  // A link to another checklist, e.g. "Do Set up" opens the Set up list.
+  function goTo(id) {
+    const name = (TABS.find(([v]) => v === id) || [id, id])[1];
+    const b = h('button', 'g-show g-go', `Open ${name} ›`);
+    b.addEventListener('click', () => pickTab(id, true));
+    return b;
+  }
   const keyOf = (sec, gi, si) => `${sec}.${gi}.${si}`;
   function counts(sec) {
     let done = 0, total = 0;
@@ -93,7 +100,8 @@ window.Guide = (() => {
         label.appendChild(box);
         label.appendChild(rich(st.t));
         li.appendChild(label);
-        if (st.why || st.show) {
+        const links = [st.go, st.go2].filter(Boolean);
+        if (st.why || st.show || links.length) {
           const extra = h('div', 'g-extra');
           if (st.why) {
             const why = h('button', 'g-why', 'Why?');
@@ -106,10 +114,12 @@ window.Guide = (() => {
             });
             extra.appendChild(why);
             if (st.show) extra.appendChild(showMe(st.show));
+            links.forEach(g => extra.appendChild(goTo(g)));
             li.appendChild(extra);
             li.appendChild(p);
           } else {
-            extra.appendChild(showMe(st.show));
+            if (st.show) extra.appendChild(showMe(st.show));
+            links.forEach(g => extra.appendChild(goTo(g)));
             li.appendChild(extra);
           }
         }
@@ -318,12 +328,12 @@ window.Guide = (() => {
     }
     root.style.setProperty('--mx-dock-h', r.height + 'px');
   }
-  function pickTab(v) {
+  function pickTab(v, toTop) {
     const wasStuck = sentinel && sentinel.getBoundingClientRect().top < dock.getBoundingClientRect().top - 1;
     tab = v;
     store.set('tab', v);
     render();
-    if (wasStuck) sentinel.scrollIntoView({ block: 'start' });
+    if (wasStuck || toTop) sentinel.scrollIntoView({ block: 'start' });
   }
 
   function render() {

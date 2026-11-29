@@ -308,6 +308,7 @@ button.fdr:focus-visible { outline: 2px solid var(--mic); outline-offset: 1px; }
 .g-step.checked .g-text { color: #6d7d93; text-decoration: line-through; text-decoration-color: #3a4c68; }
 .g-extra { display: flex; gap: 6px; margin: 5px 0 0 31px; flex-wrap: wrap; }
 .g-why, .g-show { background: none; border: 1px solid var(--edge); border-radius: 999px; padding: 2px 10px; font-size: 12px; color: var(--muted); cursor: pointer; }
+.g-go { color: var(--line); border-color: #1f5a3a; }
 .g-why:hover, .g-show:hover { color: var(--mic); border-color: var(--mic); }
 .g-why[aria-expanded="true"] { color: var(--mic); border-color: var(--mic); }
 .g-why-text { margin: 6px 0 2px 31px; font-size: 13.5px; color: #b9c6d8; border-left: 2px solid var(--mic); padding-left: 10px; }
