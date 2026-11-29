@@ -1053,5 +1053,13 @@ window.Mixer = (() => {
     tab = 'strip';
     if (root) render();
   }
-  return { build, select, render };
+  // Opens the main bus or a matrix strip (used by the checklists).
+  function openMatrix(m) {
+    desk = 'foh';
+    kind = 'mtx';
+    mtx = m;
+    tab = 'strip';
+    if (root) render();
+  }
+  return { build, select, openMatrix, render };
 })();

@@ -6,6 +6,7 @@
   const grab = document.getElementById('grab');
   const stageView = document.getElementById('stageView');
   const consoleView = document.getElementById('consoleView');
+  const guideView = document.getElementById('guideView');
   const tourSel = document.getElementById('tour');
   const prevBtn = document.getElementById('prev');
   const nextBtn = document.getElementById('next');
@@ -693,20 +694,27 @@
     consoleView.appendChild(ul);
   }
   function setView(v) {
-    const isConsole = v === 'console';
+    const isConsole = v === 'console', isGuide = v === 'guide', isStage = !isConsole && !isGuide;
     consoleView.hidden = !isConsole;
-    stageView.hidden = isConsole;
-    document.getElementById('legend').hidden = isConsole;
-    document.querySelector('.orient').hidden = isConsole;
-    document.getElementById('v-stage').classList.toggle('on', !isConsole);
-    document.getElementById('v-console').classList.toggle('on', isConsole);
-    document.getElementById('v-stage').setAttribute('aria-pressed', !isConsole);
-    document.getElementById('v-console').setAttribute('aria-pressed', isConsole);
+    guideView.hidden = !isGuide;
+    stageView.hidden = !isStage;
+    document.getElementById('legend').hidden = !isStage;
+    document.querySelector('.orient').hidden = !isStage;
+    [['v-stage', isStage], ['v-console', isConsole], ['v-guide', isGuide]].forEach(([id, on]) => {
+      const b = document.getElementById(id);
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on);
+    });
     if (isConsole) {
       stopTour();
       const first = consoleView.querySelector('.stage-btn');
       if (first) { first.dataset.auto = '1'; first.click(); }
       else { Mixer.render(); showStation(CONSOLE[0], true); }
+      if (narrow()) setSheet('peek');
+    } else if (isGuide) {
+      stopTour();
+      Guide.render();
+      Guide.panel(panel);
       if (narrow()) setSheet('peek');
     } else if (!tour) {
       requestAnimationFrame(() => select(current));
@@ -714,9 +722,20 @@
   }
   document.getElementById('v-stage').addEventListener('click', () => setView('stage'));
   document.getElementById('v-console').addEventListener('click', () => setView('console'));
+  document.getElementById('v-guide').addEventListener('click', () => setView('guide'));
+  if (window.Guide) Guide.build(guideView);
+  // "Show on stage" links in the checklists.
+  window.addEventListener('show-stop', e => {
+    stopTour();
+    current = e.detail.id;
+    setView('stage');
+  });
   // "See channel N in the mixer" links in the stop panels.
   window.addEventListener('open-mixer', e => {
-    if (window.Mixer) Mixer.select(e.detail.channel);
+    if (window.Mixer) {
+      if (e.detail.mtx) Mixer.openMatrix(e.detail.mtx);
+      else Mixer.select(e.detail.channel);
+    }
     setView('console');
     consoleView.scrollTop = 0;
   });
