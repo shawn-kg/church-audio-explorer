@@ -203,10 +203,28 @@ window.Mixer = (() => {
 
   /* ---------- modules ---------- */
   let current = 13, onShow = () => {}, root = null, tab = 'strip';
+  let desk = 'foh';   // which console: 'foh' or 'mon'
+  let kind = 'ch';    // strip view shows a channel ('ch') or a bus ('bus')
+  let bus = 5;        // the selected bus
+  let layer = 'in1';  // the fader page
+  let sof = null;     // monitor X32: the mix shown as "sends on fader"
   const FX = { DES2: 'De-esser', LIM: 'Limiter', HALL: 'Hall reverb', PLAT: 'Plate reverb', 'D/RV': 'Delay and reverb', VRM: 'Vintage room', P1A: 'Pultec-style EQ', GEQ: 'Graphic EQ' };
   const FOH_BUS = { 1: 'Band', 3: 'Drums', 5: 'Parallel drums', 6: 'Vocals', 7: 'Room', 9: 'Misc (to the stream)', 10: 'Talkback', 11: 'FX', 13: 'Instrument reverb', 14: 'Vocal reverb', 15: 'Vocal delay', 16: 'Drum reverb' };
   const MON_BUS = { 2: 'Joji in-ear', 4: 'Visuals P2', 5: 'Red in-ear', 6: 'Green in-ear', 7: 'Blue in-ear', 8: 'Yellow in-ear', 9: 'Misc (P16 16)', 10: 'Talkback (P16 15)', 11: 'Wedge L', 12: 'Wedge R', 13: 'Drum ears (P16 12)' };
   const DCA = { 'Vx Rvrb': 'Vocal reverb', 'Vx Delay': 'Vocal delay', 'Prl Drums': 'Parallel drums', Aux: 'Drum reverb' };
+  const COLORS = { OFF: '#3a4659', RD: '#ff5a5a', GN: '#4fe08a', YE: '#ffd84a', BL: '#5b8cff', MG: '#ff5fd2', CY: '#3fd7ff', WH: '#e8eef7' };
+  const monScene = () => S.monitor[V.state.service];
+  const deskScene = () => desk === 'foh' ? fohScene() : monScene();
+  const chName = c => desk === 'mon' && c === 7 ? 'Booth talkback' : label(c);
+  function busName(b) {
+    const names = desk === 'foh' ? FOH_BUS : MON_BUS;
+    if (names[b]) return names[b];
+    const linked = desk === 'foh' && b % 2 === 0 && names[b - 1] && deskScene().buses[b - 1] && deskScene().buses[b].name === deskScene().buses[b - 1].name;
+    if (linked) return names[b - 1] + ' R';
+    const raw = desk === 'foh' ? deskScene().buses[b].name : deskScene().buses[b];
+    return raw || 'Bus ' + b;
+  }
+  const busStrip = b => desk === 'foh' ? fohScene().buses[b] : monScene().busStrips[b];
 
   function card(title, station, cls) {
     const c = h('section', 'mx-card' + (cls ? ' ' + cls : ''));
@@ -233,28 +251,17 @@ window.Mixer = (() => {
     if (code >= 129 && code <= 160) return `USB card ${code - 128}, back from SuperRack (User In ${c})`;
     return `User In ${c}`;
   }
+  // Where a monitor X32 channel's signal comes from: its User In slot, then what the FOH puts on that AES50 channel.
+  function monSource(c) {
+    const code = monScene().patch.userIn[c - 1];
+    const a = code - 32;
+    return a >= 1 && a <= 48 ? `AES50-A ${a} from FOH: ${fohAes50(a).replace(/^FOH /, '')}` : userInText(code);
+  }
 
-  function stripView() {
-    const ch = fohScene().channels[current];
-    const viaWaves = V.state.waves && S.fohWaves.fromSuperRack.includes(current);
-    const wrap = h('div', 'mx-grid');
-
-    const pre = card('Input and preamp', 'c-pre');
-    const row = h('div', 'mx-row');
-    row.appendChild(gainGauge(ch.gainDb));
-    row.appendChild(kv([
-      ['Source', fohSource(current)],
-      ['48V', ch.phantom ? 'On' : 'Off'],
-      ['Polarity', ch.polarityInvert ? 'Inverted' : 'Normal'],
-      ['Low cut', ch.lowCut.on ? `${hz(ch.lowCut.hz)}, ${ch.lowCut.slope} dB/octave` : 'Off']
-    ]));
-    pre.appendChild(row);
-    if (viaWaves) pre.appendChild(h('p', 'mx-note', 'Gain is set on this preamp before the signal goes out to SuperRack, so it still matters with Waves on.'));
-    wrap.appendChild(pre);
-
+  /* ---------- shared module cards ---------- */
+  function gateCard(g, offNote) {
     const gate = card('Gate', 'c-gate');
-    gate.querySelector('.mx-title').appendChild(status(ch.gate.on));
-    const g = ch.gate;
+    gate.querySelector('.mx-title').appendChild(status(g.on));
     const gr = h('div', 'mx-row');
     gr.appendChild(transferGraph('gate', g));
     gr.appendChild(kv([
@@ -266,25 +273,26 @@ window.Mixer = (() => {
       ['Release', ms(g.releaseMs)]
     ]));
     gate.appendChild(gr);
-    if (!g.on) gate.appendChild(h('p', 'mx-note', viaWaves ? 'Off here: SuperRack handles this channel.' : 'Off on this channel. The graph shows what it would do if switched on.'));
-    wrap.appendChild(gate);
-
-    const eq = card('EQ', 'c-eq', 'mx-wide');
-    eq.querySelector('.mx-title').appendChild(status(ch.eq.on));
-    eq.appendChild(eqGraph(ch));
+    if (!g.on) gate.appendChild(h('p', 'mx-note', offNote || 'Off. The graph shows what it would do if switched on.'));
+    return gate;
+  }
+  function eqCard(strip, offNote, title) {
+    const eq = card(title || 'EQ', 'c-eq', 'mx-wide');
+    eq.querySelector('.mx-title').appendChild(status(strip.eq.on));
+    eq.appendChild(eqGraph({ eq: strip.eq, lowCut: strip.lowCut || { on: false } }));
     const bands = h('ol', 'mx-bands');
-    ch.eq.bands.forEach(b => {
+    strip.eq.bands.forEach(b => {
       const t = { PEQ: 'Bell', VEQ: 'Vintage bell', LShv: 'Low shelf', HShv: 'High shelf', LCut: 'Low cut', HCut: 'High cut' }[b.type] || b.type;
       bands.appendChild(h('li', b.db === 0 && !['LCut', 'HCut'].includes(b.type) ? 'flat' : null,
         `${t} · ${hz(b.hz)}` + (['LCut', 'HCut'].includes(b.type) ? '' : ` · ${db(b.db)} · Q ${b.q}`)));
     });
     eq.appendChild(bands);
-    if (!ch.eq.on) eq.appendChild(h('p', 'mx-note', viaWaves ? 'X32 EQ is off here: SuperRack does the EQ on this channel. The curve shows the X32 low cut only.' : 'EQ is off on this channel; the curve shows the low cut only.'));
-    wrap.appendChild(eq);
-
+    if (!strip.eq.on) eq.appendChild(h('p', 'mx-note', offNote || 'EQ is off; the curve shows the low cut only.'));
+    return eq;
+  }
+  function compCard(c, offNote) {
     const comp = card('Compressor', 'c-comp');
-    comp.querySelector('.mx-title').appendChild(status(ch.comp.on));
-    const c = ch.comp;
+    comp.querySelector('.mx-title').appendChild(status(c.on));
     const cr = h('div', 'mx-row');
     cr.appendChild(transferGraph('comp', c));
     cr.appendChild(kv([
@@ -297,14 +305,90 @@ window.Mixer = (() => {
       ['Detect', c.detect === 'RMS' ? 'RMS (average)' : 'Peak']
     ]));
     comp.appendChild(cr);
-    if (!c.on) comp.appendChild(h('p', 'mx-note', viaWaves ? 'Off here: SuperRack compresses this channel.' : 'Off on this channel. The graph shows its settings.'));
-    wrap.appendChild(comp);
+    if (!c.on) comp.appendChild(h('p', 'mx-note', offNote || 'Off. The graph shows its settings.'));
+    return comp;
+  }
+  function fxInsert(ins) {
+    const slot = ins.slice(2, 3);
+    const fx = deskScene().fx ? deskScene().fx[slot] : null;
+    return kv([['Effect', `X32 FX slot ${slot}` + (fx ? `: ${FX[fx] || fx}` : '')], ['Side', ins.endsWith('L') ? 'Left' : 'Right']]);
+  }
+  function bars(entries, note) {
+    const rowsEl = h('div', 'mx-bars');
+    entries.forEach(([name, v]) => {
+      const r = h('div', 'mx-bar' + (v == null || (typeof v === 'number' && v < -40) ? ' none' : ''));
+      r.appendChild(h('span', 'mx-bar-name', name));
+      const track = h('span', 'mx-bar-track');
+      const fill = h('span', 'mx-bar-fill');
+      fill.style.width = typeof v === 'string' ? '100%' : v == null ? '0%' : Math.max(0, Math.min(100, (v + 40) / 50 * 100)) + '%';
+      track.appendChild(fill);
+      r.appendChild(track);
+      r.appendChild(h('span', 'mx-bar-val', typeof v === 'string' ? v : v == null ? 'off' : db(v)));
+      rowsEl.appendChild(r);
+    });
+    const wrap = h('div');
+    wrap.appendChild(rowsEl);
+    if (note) wrap.appendChild(h('p', 'mx-note', note));
+    return wrap;
+  }
+  // A monitor X32 channel's sends to every mix, plus the P16 channel it sits on.
+  function monitorSends(monCh) {
+    const m = monScene();
+    const entries = Object.entries(MON_BUS).map(([b, name]) => [name, m.channels[monCh].sends[b]]);
+    const p16 = Object.entries(m.p16).filter(([, src]) => src === 'channel ' + monCh).map(([n]) => n);
+    if (p16.length) entries.unshift([`P16 channel ${p16.join(', ')}`, 'own mix']);
+    return bars(entries, 'Send levels on the monitor X32. Singers adjust their own in-ears from MX-Bus or MX-Q, so these move week to week.');
+  }
+
+  /* ---------- a channel strip ---------- */
+  function channelView(n) {
+    const wrap = h('div', 'mx-grid');
+    if (desk === 'mon') {
+      const ch = monScene().channels[n];
+      const foh = n === 7 ? null : fohScene().channels[n];
+      const pre = card('Input', 'c-split');
+      const row = h('div', 'mx-row');
+      if (foh) row.appendChild(gainGauge(foh.gainDb));
+      row.appendChild(kv([
+        ['Source', monSource(n)],
+        ['Gain', foh ? `Set at FOH (${db(foh.gainDb)}), before the split` : 'The FOH talkback\'s own level'],
+        ['Trim', db(ch.trimDb)],
+        ['Low cut', ch.lowCut.on ? `${hz(ch.lowCut.hz)}, ${ch.lowCut.slope} dB/octave` : 'Off']
+      ]));
+      pre.appendChild(row);
+      pre.appendChild(h('p', 'mx-note', 'The monitor X32 has no preamp of its own for these channels: it receives them over AES50 after the FOH preamps.'));
+      wrap.appendChild(pre);
+      wrap.appendChild(gateCard(ch.gate));
+      wrap.appendChild(eqCard(ch, 'Monitor EQ is off on this channel; the curve shows its low cut only.'));
+      wrap.appendChild(compCard(ch.comp));
+      const sends = card(`Sends to the monitor mixes (${V.state.service})`, 'c-split', 'mx-wide');
+      sends.appendChild(monitorSends(n));
+      wrap.appendChild(sends);
+      return wrap;
+    }
+    const ch = fohScene().channels[n];
+    const viaWaves = V.state.waves && S.fohWaves.fromSuperRack.includes(n);
+    const pre = card('Input and preamp', 'c-pre');
+    const row = h('div', 'mx-row');
+    row.appendChild(gainGauge(ch.gainDb));
+    row.appendChild(kv([
+      ['Source', fohSource(n)],
+      ['48V', ch.phantom ? 'On' : 'Off'],
+      ['Polarity', ch.polarityInvert ? 'Inverted' : 'Normal'],
+      ['Low cut', ch.lowCut.on ? `${hz(ch.lowCut.hz)}, ${ch.lowCut.slope} dB/octave` : 'Off']
+    ]));
+    pre.appendChild(row);
+    if (viaWaves) pre.appendChild(h('p', 'mx-note', 'Gain is set on this preamp before the signal goes out to SuperRack, so it still matters with Waves on.'));
+    wrap.appendChild(pre);
+    wrap.appendChild(gateCard(ch.gate, viaWaves ? 'Off here: SuperRack handles this channel.' : null));
+    wrap.appendChild(eqCard(ch, viaWaves ? 'X32 EQ is off here: SuperRack does the EQ on this channel. The curve shows the X32 low cut only.' : null));
+    wrap.appendChild(compCard(ch.comp, viaWaves ? 'Off here: SuperRack compresses this channel.' : null));
 
     const ins = card(viaWaves ? 'SuperRack (before this channel)' : 'Insert', 'c-ins');
     if (viaWaves) {
-      const rack = S.superrack.racks[current];
+      const rack = S.superrack.racks[n];
       const snap = V.state.service === 'English' ? 'English Worship' : 'Malayalam';
-      ins.appendChild(h('p', 'mx-sub', `Rack ${current}: ${rackName(current)}, ${snap} snapshot`));
+      ins.appendChild(h('p', 'mx-sub', `Rack ${n}: ${rackName(n)}, ${snap} snapshot`));
       const ol = h('ol', 'chain');
       rack.plugins.forEach(p => {
         const li = h('li', p.bypassed[snap] ? 'bypassed' : null, p.name);
@@ -313,10 +397,9 @@ window.Mixer = (() => {
       });
       ins.appendChild(ol);
     } else if (ch.insert) {
-      const slot = ch.insert.slice(2, 3);
-      ins.appendChild(kv([['Effect', `X32 FX slot ${slot}: ${FX[fohScene().fx[slot]] || fohScene().fx[slot]}`], ['Side', ch.insert.endsWith('L') ? 'Left' : 'Right']]));
+      ins.appendChild(fxInsert(ch.insert));
     } else {
-      ins.appendChild(h('p', 'mx-note', 'No insert on this channel.' + (S.fohWaves.fromSuperRack.includes(current) ? ' Switch to With Waves to see its SuperRack chain.' : '')));
+      ins.appendChild(h('p', 'mx-note', 'No insert on this channel.' + (S.fohWaves.fromSuperRack.includes(n) ? ' Switch to With Waves to see its SuperRack chain.' : '')));
     }
     wrap.appendChild(ins);
 
@@ -330,37 +413,143 @@ window.Mixer = (() => {
       ['Pan', ch.fader.pan === 0 ? 'Center' : (ch.fader.pan < 0 ? 'Left ' : 'Right ') + Math.abs(ch.fader.pan)],
       ['To main', ch.toMain ? 'Directly' : groups.length ? 'Through ' + groups.join(' and ') : 'No'],
       sends.length && ['Sends', sends.join(', ')],
-      ch.dca.length && ['DCA', ch.dca.map(n => DCA[S.foh.dca[n]] || S.foh.dca[n]).join(', ')],
+      ch.dca.length && ['DCA', ch.dca.map(d => DCA[S.foh.dca[d]] || S.foh.dca[d]).join(', ')],
       ['Saved as', ch.fader.on ? 'Unmuted' : 'Muted (unmuted during service)']
     ]));
     fad.appendChild(fr);
     wrap.appendChild(fad);
 
     const mon = card(`Monitor sends (${V.state.service})`, 'c-split', 'mx-wide');
-    const monCh = current === 7 ? null : current;
-    if (!monCh) {
-      mon.appendChild(h('p', 'mx-note', 'Not sent to the monitor X32: its channel 7 carries the booth talkback instead.'));
-    } else {
-      const m = S.monitor[V.state.service];
-      const rowsEl = h('div', 'mx-bars');
-      const entries = Object.entries(MON_BUS).map(([b, name]) => [name, m.channels[monCh].sends[b]]);
-      const p16 = Object.entries(m.p16).filter(([, src]) => src === 'channel ' + monCh).map(([n]) => n);
-      if (p16.length) entries.unshift([`P16 channel ${p16.join(', ')}`, 'own']);
-      entries.forEach(([name, v]) => {
-        const r = h('div', 'mx-bar' + (v == null || v < -40 ? ' none' : ''));
-        r.appendChild(h('span', 'mx-bar-name', name));
-        const track = h('span', 'mx-bar-track');
-        const fill = h('span', 'mx-bar-fill');
-        fill.style.width = v === 'own' ? '100%' : v == null ? '0%' : Math.max(0, Math.min(100, (v + 40) / 50 * 100)) + '%';
-        track.appendChild(fill);
-        r.appendChild(track);
-        r.appendChild(h('span', 'mx-bar-val', v === 'own' ? 'own mix' : v == null ? 'off' : db(v)));
-        rowsEl.appendChild(r);
-      });
-      mon.appendChild(rowsEl);
-      mon.appendChild(h('p', 'mx-note', 'Send levels on the monitor X32. Singers adjust their own in-ears from MX-Bus or MX-Q, so these move week to week.'));
-    }
+    if (n === 7) mon.appendChild(h('p', 'mx-note', 'Not sent to the monitor X32: its channel 7 carries the booth talkback instead.'));
+    else mon.appendChild(monitorSends(n));
     wrap.appendChild(mon);
+    return wrap;
+  }
+
+  /* ---------- a bus strip ---------- */
+  function busView(b) {
+    const st = busStrip(b);
+    const wrap = h('div', 'mx-grid');
+    wrap.appendChild(eqCard(st, 'EQ is off on this bus.', 'Bus EQ (6 bands)'));
+    wrap.appendChild(compCard(st.comp, 'Off on this bus.'));
+    const ins = card('Insert', 'c-ins');
+    ins.appendChild(st.insert ? fxInsert(st.insert) : h('p', 'mx-note', 'No insert on this bus.'));
+    wrap.appendChild(ins);
+
+    const sc = deskScene();
+    const outs = Object.entries(sc.outputs).filter(([, src]) => src === 'bus ' + b).map(([o]) => o);
+    const p16 = desk === 'mon' ? Object.entries(sc.p16).filter(([, src]) => src === 'bus ' + b).map(([o]) => o) : [];
+    const mtx = Object.entries(st.matrixSends || {}).map(([m, v]) => `${(desk === 'foh' ? fohScene().matrices[m] : 'Matrix ' + m) || 'Matrix ' + m} ${db(v)}`);
+    const fad = card('Fader and destinations', 'c-bus');
+    const fr = h('div', 'mx-row');
+    fr.appendChild(faderGraph(st.fader));
+    fr.appendChild(kv([
+      ['Fader', db(st.fader.db)],
+      desk === 'foh' && ['To main', st.toMain ? 'Yes' : 'No'],
+      mtx.length && desk === 'foh' && ['Matrix sends', mtx.join(', ')],
+      outs.length && ['Outputs', outs.map(o => 'Output ' + o).join(', ')],
+      p16.length && ['P16', 'Channel ' + p16.join(', ')],
+      ['Saved as', st.fader.on ? 'Unmuted' : 'Muted']
+    ]));
+    fad.appendChild(fr);
+    if (desk === 'mon' && outs.some(o => o >= 9 && o <= 12)) fad.appendChild(h('p', 'mx-note', 'Outputs 9–12 go back to FOH over AES50 and come out there.'));
+    wrap.appendChild(fad);
+
+    // Who feeds this bus: the same thing "sends on fader" shows on the console.
+    const feeds = [];
+    for (let c = 1; c <= 32; c++) {
+      const v = sc.channels[c].sends[b];
+      if (v != null) feeds.push([`${c} · ${chName(c)}`, v === 'group' ? 'assigned' : v]);
+    }
+    const who = card('What feeds this bus', 'c-bus', 'mx-wide');
+    who.appendChild(feeds.length ? bars(feeds, desk === 'mon' ? 'Channel send levels into this mix.' : null) : h('p', 'mx-note', 'No channels send to this bus directly.'));
+    wrap.appendChild(who);
+    return wrap;
+  }
+
+  /* ---------- fader pages ---------- */
+  function miniFader(dbv) {
+    const s = sv('svg', { viewBox: '0 0 36 150', class: 'fdr-svg', 'aria-hidden': 'true' });
+    const top = 8, bot = 142, X = 18;
+    const y = p => bot - p * (bot - top);
+    sv('line', { x1: X, x2: X, y1: top, y2: bot, class: 'f-track' }, s);
+    [10, 0, -10, -30, -60].forEach(d => sv('line', { x1: X - 7, x2: X + 7, y1: y(faderPos(d)), y2: y(faderPos(d)), class: d === 0 ? 'f-tick f-zero' : 'f-tick' }, s));
+    const cy = y(faderPos(dbv));
+    sv('rect', { x: X - 12, y: cy - 7, width: 24, height: 14, rx: 2, class: 'f-cap' }, s);
+    sv('line', { x1: X - 8, x2: X + 8, y1: cy, y2: cy, class: 'f-cap-line' }, s);
+    return s;
+  }
+  function stripButton(item) {
+    const b = h(item.open ? 'button' : 'div', 'fdr' + (item.on ? '' : ' muted') + (item.open ? '' : ' static'));
+    const scrib = h('span', 'fdr-scrib', item.name);
+    const col = COLORS[item.color] || COLORS.OFF;
+    if (item.inverted) { scrib.style.color = col; scrib.style.borderColor = col; }
+    else { scrib.style.background = col; scrib.style.color = '#081019'; scrib.style.borderColor = col; }
+    b.appendChild(h('span', 'fdr-num', item.num));
+    b.appendChild(scrib);
+    b.appendChild(miniFader(item.db));
+    b.appendChild(h('span', 'fdr-val', db(item.db)));
+    b.appendChild(h('span', 'fdr-mute' + (item.on ? '' : item.offText ? ' none' : ' on'), item.on ? 'on' : item.offText || 'mute'));
+    if (item.open) {
+      b.title = 'Open ' + item.name;
+      b.addEventListener('click', item.open);
+    }
+    return b;
+  }
+  function fadersView() {
+    const sc = deskScene();
+    const F = sc.faders;
+    const wrap = h('div');
+    const controls = h('div', 'mx-row fdr-controls');
+    controls.appendChild(seg('Page', [['in1', 'Inputs 1–16'], ['in2', 'Inputs 17–32'], ['aux', 'Aux and FX'], ['bus', 'Buses'], ['mst', 'Matrix, main, DCA']], layer, v => { layer = v; render(); }));
+    if (desk === 'mon') {
+      const box = h('label', 'fdr-sof');
+      box.appendChild(h('span', 'seg-label', 'Sends on fader'));
+      const sel = h('select');
+      sel.appendChild(Object.assign(h('option', null, 'Off (channel faders)'), { value: '' }));
+      Object.entries(MON_BUS).forEach(([b, name]) => sel.appendChild(Object.assign(h('option', null, name), { value: b, selected: String(sof) === b })));
+      sel.addEventListener('change', () => { sof = sel.value ? +sel.value : null; if (sof && !['in1', 'in2'].includes(layer)) layer = 'in1'; render(); });
+      box.appendChild(sel);
+      controls.appendChild(box);
+    }
+    wrap.appendChild(controls);
+
+    const openCh = c => () => { kind = 'ch'; current = c; tab = 'strip'; render(); };
+    const openBus = b => () => { kind = 'bus'; bus = b; tab = 'strip'; render(); };
+    let items = [];
+    if (layer === 'in1' || layer === 'in2') {
+      const from = layer === 'in1' ? 1 : 17;
+      for (let c = from; c < from + 16; c++) {
+        const f = F.ch[c];
+        if (desk === 'mon' && sof) {
+          const v = sc.channels[c].sends[sof];
+          items.push({ num: c, name: chName(c), color: f.color, inverted: f.inverted, db: v == null ? null : v, on: v != null, offText: 'no send', open: openCh(c) });
+        } else {
+          items.push({ num: c, name: chName(c), color: f.color, inverted: f.inverted, db: f.db, on: f.on, open: openCh(c) });
+        }
+      }
+      if (desk === 'mon' && sof) {
+        const m = F.bus[sof];
+        items.push({ num: 'Mix', name: MON_BUS[sof], color: m.color, inverted: m.inverted, db: m.db, on: m.on, open: openBus(sof) });
+      }
+    } else if (layer === 'aux') {
+      Object.entries(F.auxin).forEach(([i, f]) => items.push({ num: 'Aux ' + i, name: f.name || 'Aux ' + i, color: f.color, inverted: f.inverted, db: f.db, on: f.on }));
+      Object.entries(F.fxrtn).forEach(([i, f]) => items.push({ num: 'FX ' + i, name: f.name || 'FX return ' + i, color: f.color, inverted: f.inverted, db: f.db, on: f.on }));
+    } else if (layer === 'bus') {
+      Object.entries(F.bus).forEach(([b, f]) => items.push({ num: 'Bus ' + b, name: busName(+b), color: f.color, inverted: f.inverted, db: f.db, on: f.on, open: openBus(+b) }));
+    } else {
+      Object.entries(F.mtx).forEach(([i, f]) => items.push({ num: 'Mtx ' + i, name: f.name || 'Matrix ' + i, color: f.color, inverted: f.inverted, db: f.db, on: f.on }));
+      if (F.main.st) items.push({ num: 'Main', name: 'Main L/R', color: 'WH', db: F.main.st.db, on: F.main.st.on });
+      if (F.main.m) items.push({ num: 'Mono', name: 'Main mono', color: 'WH', db: F.main.m.db, on: F.main.m.on });
+      Object.entries(F.dca).forEach(([i, f]) => items.push({ num: 'DCA ' + i, name: DCA[f.name] || f.name || 'DCA ' + i, color: f.color, db: f.db, on: f.on }));
+    }
+    const rowEl = h('div', 'fdr-row');
+    items.forEach(it => rowEl.appendChild(stripButton(it)));
+    wrap.appendChild(rowEl);
+    const note = desk === 'mon' && sof && ['in1', 'in2'].includes(layer)
+      ? `Sends on fader: each channel's fader shows its send into ${MON_BUS[sof]} (${V.state.service}). The last fader is the mix's own master.`
+      : 'Fader positions and mutes as saved in the scene. Channels are muted before service and unmuted when it starts. Tap a channel or bus to open its strip.';
+    wrap.appendChild(h('p', 'mx-note', note));
     return wrap;
   }
 
@@ -472,31 +661,44 @@ window.Mixer = (() => {
     root.replaceChildren();
     const top = h('div', 'mx-top');
     const title = h('div', 'mx-heading');
-    title.appendChild(h('h2', null, 'FOH X32 mixer'));
+    title.appendChild(h('h2', null, desk === 'foh' ? 'FOH X32' : 'Monitor X32'));
     title.appendChild(h('p', null, `From the Sunday scenes, imported ${S.imported}.`));
     top.appendChild(title);
     const controls = h('div', 'mx-controls');
-    controls.appendChild(seg('View', [['strip', 'Channel'], ['routing', 'Routing']], tab, v => { tab = v; render(); }));
+    controls.appendChild(seg('Console', [['foh', 'FOH X32'], ['mon', 'Monitor X32']], desk, v => { desk = v; render(); }));
+    controls.appendChild(seg('View', [['strip', 'Strip'], ['faders', 'Faders'], ['routing', 'Routing']], tab, v => { tab = v; render(); }));
     controls.appendChild(seg('FOH', [[false, 'Without Waves'], [true, 'With Waves']], V.state.waves, v => { V.setState({ waves: v }); render(); }));
     controls.appendChild(seg('Service', [['English', 'English'], ['Malayalam', 'Malayalam']], V.state.service, v => { V.setState({ service: v }); render(); }));
     top.appendChild(controls);
     root.appendChild(top);
 
     if (tab === 'strip') {
+      root.appendChild(seg('Show', [['ch', 'Channels'], ['bus', 'Buses']], kind, v => { kind = v; render(); }));
       const picker = h('div', 'mx-picker');
-      for (let c = 1; c <= 32; c++) {
-        const b = h('button', 'mx-ch' + (c === current ? ' on' : '') + (V.state.waves && S.fohWaves.fromSuperRack.includes(c) ? ' waves' : ''));
-        b.appendChild(h('b', null, c));
-        b.appendChild(h('span', null, label(c)));
-        b.setAttribute('aria-pressed', String(c === current));
-        b.addEventListener('click', () => { current = c; render(); });
+      const count = kind === 'ch' ? 32 : 16;
+      for (let n = 1; n <= count; n++) {
+        const on = kind === 'ch' ? n === current : n === bus;
+        const waves = kind === 'ch' && V.state.waves && S.fohWaves.fromSuperRack.includes(n) && !(desk === 'mon' && n === 8);
+        const b = h('button', 'mx-ch' + (on ? ' on' : '') + (waves ? ' waves' : ''));
+        b.appendChild(h('b', null, n));
+        b.appendChild(h('span', null, kind === 'ch' ? chName(n) : busName(n)));
+        b.setAttribute('aria-pressed', String(on));
+        b.addEventListener('click', () => { if (kind === 'ch') current = n; else bus = n; render(); });
         picker.appendChild(b);
       }
       root.appendChild(picker);
-      const name = h('h3', 'mx-chname', `Channel ${current}: ${label(current)}`);
-      if (V.state.waves && S.fohWaves.fromSuperRack.includes(current)) name.appendChild(h('span', 'mx-tag', 'via SuperRack'));
-      root.appendChild(name);
-      root.appendChild(stripView());
+      if (kind === 'ch') {
+        const name = h('h3', 'mx-chname', `Channel ${current}: ${chName(current)}`);
+        const fromRack = V.state.waves && S.fohWaves.fromSuperRack.includes(current) && !(desk === 'mon' && current === 8);
+        if (fromRack) name.appendChild(h('span', 'mx-tag', desk === 'foh' ? 'via SuperRack' : 'arrives processed by SuperRack'));
+        root.appendChild(name);
+        root.appendChild(channelView(current));
+      } else {
+        root.appendChild(h('h3', 'mx-chname', `Bus ${bus}: ${busName(bus)}`));
+        root.appendChild(busView(bus));
+      }
+    } else if (tab === 'faders') {
+      root.appendChild(fadersView());
     } else {
       root.appendChild(routingView());
     }
@@ -506,8 +708,11 @@ window.Mixer = (() => {
     onShow = show;
     render();
   }
+  // Opens a FOH channel strip (used by the "See channel N in the mixer" links).
   function select(c) {
     if (c >= 1 && c <= 32) current = c;
+    desk = 'foh';
+    kind = 'ch';
     tab = 'strip';
     if (root) render();
   }

@@ -111,14 +111,13 @@ def channel(d, c, headamp=True):
         'lowCut': {'on': pre[2] == 'ON', 'hz': int(pre[4]), 'slope': int(pre[3])},
         'gate': {'on': gate[0] == 'ON', 'mode': gate[1], 'thresholdDb': float(gate[2]), 'rangeDb': float(gate[3]),
                  'attackMs': float(gate[4]), 'holdMs': float(gate[5]), 'releaseMs': float(gate[6])},
-        'comp': {'on': dyn[0] == 'ON', 'mode': dyn[1], 'detect': dyn[2], 'thresholdDb': float(dyn[4]), 'ratio': float(dyn[5]),
-                 'knee': float(dyn[6]), 'makeupDb': float(dyn[7]), 'attackMs': float(dyn[8]), 'holdMs': float(dyn[9]),
-                 'releaseMs': float(dyn[10]), 'mixPct': float(dyn[13])},
+        'comp': dynamics(dyn),
         'eq': {'on': eq_on, 'bands': bands},
         'fader': {'on': mix[0] == 'ON', 'db': level(mix[1]), 'pan': float(mix[3])},
         'toMain': mix[2] == 'ON',
         'sends': bus_sends(d, p),
         'dca': [i + 1 for i, bit in enumerate(reversed(grp)) if bit == '1'],
+        **color(d, p),
     }
     ins = d[p + '/insert']
     if ins[0] == 'ON' and ins[2] != 'OFF':
@@ -129,6 +128,85 @@ def channel(d, c, headamp=True):
             ch['gainDb'] = float(ha[0])
             ch['phantom'] = ha[1] == 'ON'
     return ch
+
+
+def dynamics(dyn):
+    return {'on': dyn[0] == 'ON', 'mode': dyn[1], 'detect': dyn[2], 'thresholdDb': float(dyn[4]), 'ratio': float(dyn[5]),
+            'knee': float(dyn[6]), 'makeupDb': float(dyn[7]), 'attackMs': float(dyn[8]), 'holdMs': float(dyn[9]),
+            'releaseMs': float(dyn[10]), 'mixPct': float(dyn[13])}
+
+
+def eq(d, prefix, count):
+    bands = []
+    for i in range(1, count + 1):
+        line = d.get(f'{prefix}/eq/{i}')
+        if line:
+            t, fr, gain, q = line[:4]
+            bands.append({'type': t, 'hz': freq(fr), 'db': float(gain), 'q': float(q)})
+    return {'on': d[prefix + '/eq'][0] == 'ON', 'bands': bands}
+
+
+def color(d, prefix):
+    """Scribble-strip color, e.g. 'GN' green, with 'i' for inverted."""
+    cfg = d.get(prefix + '/config', ['', '', 'OFF'])
+    c = cfg[2] if len(cfg) > 2 else 'OFF'
+    return {'color': c.rstrip('i'), 'inverted': c.endswith('i')}
+
+
+def fader_of(d, prefix):
+    mix = d.get(prefix + '/mix')
+    if not mix:
+        return None
+    return {'on': mix[0] == 'ON', 'db': level(mix[1])}
+
+
+def bus_strip(d, b):
+    p = f'/bus/{b:02d}'
+    mix = d[p + '/mix']
+    ins = d[p + '/insert']
+    strip = {
+        'eq': eq(d, p, 6),
+        'comp': dynamics(d[p + '/dyn']),
+        'fader': {'on': mix[0] == 'ON', 'db': level(mix[1]), 'pan': float(mix[3])},
+        'toMain': mix[2] == 'ON',
+        'matrixSends': {m: level(d[f'{p}/mix/{m:02d}'][1]) for m in range(1, 7)
+                        if d.get(f'{p}/mix/{m:02d}', ['OFF'])[0] == 'ON' and level(d[f'{p}/mix/{m:02d}'][1]) is not None},
+        **color(d, p),
+    }
+    if ins[0] == 'ON' and ins[2] != 'OFF':
+        strip['insert'] = ins[2]
+    return strip
+
+
+def faders(d, kind_names):
+    """Everything on the X32's fader pages, with names only where they are not people's names."""
+    def page(kind, count, keep_names=True):
+        out = {}
+        for i in range(1, count + 1):
+            p = f'/{kind}/{i:02d}'
+            f = fader_of(d, p)
+            if f is None:
+                continue
+            f.update(color(d, p))
+            if keep_names:
+                f['name'] = d.get(p + '/config', [''])[0].strip()
+            out[i] = f
+        return out
+    dcas = {}
+    for i in range(1, 9):
+        v = d.get(f'/dca/{i}')
+        if v:
+            dcas[i] = {'on': v[0] == 'ON', 'db': level(v[1]), 'name': d.get(f'/dca/{i}/config', [''])[0].strip(),
+                       **({'color': d[f'/dca/{i}/config'][2].rstrip('i')} if len(d.get(f'/dca/{i}/config', [])) > 2 else {})}
+    return {
+        'ch': page('ch', 32, keep_names=False),  # channel names are people's names, so the site uses its own
+        'auxin': page('auxin', 8),
+        'fxrtn': page('fxrtn', 8),
+        'bus': page('bus', 16),
+        'mtx': page('mtx', 6),
+        'main': {'st': fader_of(d, '/main/st'), 'm': fader_of(d, '/main/m')},
+        'dca': dcas,
+    }
 
 
 def patch(d):
@@ -153,7 +231,7 @@ def foh_scene(path):
         mtx = [m for m in range(1, 7)
                if d.get(f'/bus/{b:02d}/mix/{m:02d}', ['OFF'])[0] == 'ON'
                and level(d[f'/bus/{b:02d}/mix/{m:02d}'][1]) is not None]
-        bus_info[b] = {'name': buses[b], 'toMain': mix[2] == 'ON', 'matrix': mtx}
+        bus_info[b] = {'name': buses[b], 'toMain': mix[2] == 'ON', 'matrix': mtx, **bus_strip(d, b)}
     main_mtx = [m for m in range(1, 7)
                 if d.get(f'/main/st/mix/{m:02d}', ['OFF'])[0] == 'ON' and level(d[f'/main/st/mix/{m:02d}'][1]) is not None]
     user_in = d.get('/config/userrout/in', [])
@@ -172,6 +250,7 @@ def foh_scene(path):
         'fromSuperRack': from_card,
         'fx': {i: d.get(f'/fx/{i}', [''])[0] for i in range(1, 9)},
         'patch': patch(d),
+        'faders': faders(d, True),
     }
 
 
@@ -182,9 +261,13 @@ def monitor_scene(path):
     p16 = {i: out_source(d[f'/outputs/p16/{i:02d}'][0]) for i in range(1, 17)}
     chans = {}
     for c in range(1, 33):
-        p = f'/ch/{c:02d}'
-        chans[c] = {'sends': {b: v for b, v in bus_sends(d, p).items() if v != 'group'}}
-    return {'buses': buses, 'outputs': outs, 'p16': p16, 'channels': chans, 'patch': patch(d)}
+        # Gain is set at FOH; the monitor X32 has its own trim, gate, EQ and compressor per channel.
+        ch = channel(d, c, headamp=False)
+        ch['sends'] = {b: v for b, v in ch['sends'].items() if v != 'group'}
+        chans[c] = ch
+    bus_info = {b: {'name': buses[b], **bus_strip(d, b)} for b in range(1, 17)}
+    return {'buses': buses, 'busStrips': bus_info, 'outputs': outs, 'p16': p16, 'channels': chans,
+            'patch': patch(d), 'faders': faders(d, True), 'dca': {i: d.get(f'/dca/{i}/config', [''])[0] for i in range(1, 9)}}
 
 
 # ---------- SuperRack Performer session (a SQLite file) ----------
@@ -245,7 +328,7 @@ def main():
         f.write('/* Generated by scripts/import-scenes.py from our Sunday X32 scenes and SuperRack session.\n'
                 '   Do not edit by hand: export new scenes and run the script again. */\n')
         f.write('window.SCENES = ')
-        json.dump(data, f, indent=1, sort_keys=True)
+        json.dump(data, f, sort_keys=True, separators=(',', ':'))
         f.write(';\n')
     print(f'Wrote {a.out}: FOH channels from SuperRack {data["fohWaves"]["fromSuperRack"]}, '
           f'{len(sr["racks"])} active racks, snapshots {sr["snapshots"]}')
