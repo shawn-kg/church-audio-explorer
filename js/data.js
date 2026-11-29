@@ -187,7 +187,7 @@ window.STOPS = {
     label: 'Wireless 1–4', x: 420, y: 383, ch: [8, 9, 10, 11], gear: 'Sennheiser e835 handhelds', signal: 'wireless', kind: 'source',
     what: 'Four wireless handheld mics for speaking: preaching, announcements, readings.',
     flow: 'The e835 capsule is a dynamic, cardioid mic. A transmitter in the handle sends the signal by radio to a matching receiver in the snake room, which turns it back into an XLR signal.',
-    ours: 'Wireless 1 to 4 on channels 8 to 11, usually spoken into at the pulpit or elsewhere on the stage. One is labeled Pastor Mic on the X32. The receivers live in the snake room and plug directly into the main snake.',
+    ours: 'Wireless 1 to 4 on channels 8 to 11, usually spoken into at the pulpit or elsewhere on the stage. Wireless 1 (purple tape) is the pastor\'s mic, 2 has white tape and 3 gray. Wireless 4 is not working right now. The receivers live in the snake room and plug directly into the main snake.',
     wrong: 'Dead batteries are the number one problem: fresh batteries every service. Dropouts happen when a body or wall blocks the radio path.',
     confirm: ['Wireless system model and frequency band.']
   },

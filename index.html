@@ -19,6 +19,7 @@
   <nav class="views" aria-label="View">
     <button id="v-stage" class="view on" aria-pressed="true">Stage</button>
     <button id="v-console" class="view" aria-pressed="false">Mixer</button>
+    <button id="v-guide" class="view" aria-pressed="false">Checklists</button>
   </nav>
 </header>
 
@@ -41,6 +42,7 @@
       </div>
     </div>
     <div id="consoleView" class="console" hidden></div>
+    <div id="guideView" class="console guide" hidden></div>
     <ul id="legend" class="legend"></ul>
     <p class="orient">Drawn from above, as seen from the congregation. Not to scale.</p>
   </section>
@@ -54,6 +56,8 @@
 <script src="js/scenes.js"></script>
 <script src="js/scene-view.js"></script>
 <script src="js/mixer.js"></script>
+<script src="js/guide-data.js"></script>
+<script src="js/guide.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

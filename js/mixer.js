@@ -602,8 +602,8 @@ window.Mixer = (() => {
     }
     wrap.appendChild(controls);
 
-    const openCh = c => () => { kind = 'ch'; current = c; tab = 'strip'; render(); };
-    const openBus = b => () => { kind = 'bus'; bus = b; tab = 'strip'; render(); };
+    const openCh = c => () => go(() => { kind = 'ch'; current = c; tab = 'strip'; });
+    const openBus = b => () => go(() => { kind = 'bus'; bus = b; tab = 'strip'; });
     let items = [];
     if (layer === 'in1' || layer === 'in2') {
       const from = layer === 'in1' ? 1 : 17;
@@ -626,7 +626,7 @@ window.Mixer = (() => {
     } else if (layer === 'bus') {
       Object.entries(F.bus).forEach(([b, f]) => items.push({ num: 'Bus ' + b, name: busName(+b), color: f.color, inverted: f.inverted, db: f.db, on: f.on, open: openBus(+b) }));
     } else {
-      const openMtx = m => desk === 'foh' ? () => { kind = 'mtx'; mtx = m; tab = 'strip'; render(); } : null;
+      const openMtx = m => desk === 'foh' ? () => go(() => { kind = 'mtx'; mtx = m; tab = 'strip'; }) : null;
       Object.entries(F.mtx).forEach(([i, f]) => items.push({ num: 'Mtx ' + i, name: f.name || 'Matrix ' + i, color: f.color, inverted: f.inverted, db: f.db, on: f.on, open: openMtx(+i) }));
       if (F.main.st) items.push({ num: 'Main', name: 'Main L/R', color: 'WH', db: F.main.st.db, on: F.main.st.on, open: openMtx('main') });
       if (F.main.m) items.push({ num: 'Mono', name: 'Main mono', color: 'WH', db: F.main.m.db, on: F.main.m.on });
@@ -878,6 +878,79 @@ window.Mixer = (() => {
     wrap.appendChild(box);
     return wrap;
   }
+  // A control for the travelling bar: buttons on wide screens, a dropdown on phones.
+  function ctl(label, options, cur, onPick) {
+    const wrap = seg(label, options, cur, onPick);
+    wrap.classList.add('ctl');
+    const sel = h('select', 'mx-sel');
+    sel.setAttribute('aria-label', label);
+    options.forEach(([value, text], i) => {
+      const o = h('option', null, text);
+      o.value = String(i);
+      o.selected = value === cur;
+      sel.appendChild(o);
+    });
+    sel.addEventListener('change', () => onPick(options[+sel.value][0]));
+    wrap.appendChild(sel);
+    return wrap;
+  }
+  let bar = null, sentinel = null, jumps = [];
+  // Re-render, and if the bar was already travelling, start the new page just under it.
+  function go(change) {
+    const wasStuck = sentinel && sentinel.getBoundingClientRect().top < bar.getBoundingClientRect().top - 1;
+    change();
+    render();
+    if (wasStuck) sentinel.scrollIntoView({ block: 'start' });
+  }
+  const MTX_ORDER = ['main', 1, 2, 3, 4, 5, 6];
+  function step(delta) {
+    go(() => {
+      if (kind === 'ch') current = (current - 1 + delta + 32) % 32 + 1;
+      else if (kind === 'bus') bus = (bus - 1 + delta + 16) % 16 + 1;
+      else mtx = MTX_ORDER[(MTX_ORDER.indexOf(mtx) + delta + 7) % 7];
+    });
+  }
+  function stripName() {
+    if (kind === 'ch') return `Ch ${current} · ${chName(current)}`;
+    if (kind === 'bus') return `Bus ${bus} · ${busName(bus)}`;
+    return mtx === 'main' ? 'Main L/R' : `Mtx ${mtx} · ${fohScene().matrices[mtx]}`;
+  }
+  const SHORT = [[/^From channels/, 'Channels → matrices'], [/^User In and User Out/, 'User In / Out'], [/^FOH User Out/, 'SuperRack patch'], [/^FOH channel sources/, 'Channel sources'], [/^FOH → monitor/, 'To the monitor X32'], [/^Mixes coming back/, 'Returns'], [/^How the monitor/, 'Overview'], [/^Mixes to outputs/, 'Outputs'], [/^P16 channels/, 'P16'], [/^Monitor X32 User In/, 'User In'], [/^Input/, 'Input'], [/^Fader/, 'Fader'], [/^(Monitor sends|Sends to)/, 'Sends'], [/^What feeds/, 'Feeds'], [/^What (this|the main)/, 'Role'], [/EQ/, 'EQ'], [/^SuperRack/, 'SuperRack']];
+  // Section chips: one per card on the page, so long pages can be jumped through.
+  function sections() {
+    const row = bar.querySelector('.mx-jump');
+    row.replaceChildren();
+    jumps = [];
+    root.querySelectorAll('.mx-grid > .mx-card').forEach(card => {
+      const t = card.querySelector('.mx-title');
+      if (!t) return;
+      const full = (t.firstChild && t.firstChild.textContent || t.textContent).trim();
+      const hit = SHORT.find(([re]) => re.test(full));
+      const b = h('button', 'mx-chip', hit ? hit[1] : full);
+      b.addEventListener('click', () => card.scrollIntoView({ block: 'start', behavior: 'smooth' }));
+      row.appendChild(b);
+      jumps.push([b, card]);
+    });
+    row.hidden = jumps.length < 3;
+    track();
+  }
+  function track() {
+    if (!bar || !root.isConnected || root.offsetParent === null) return;
+    const barRect = bar.getBoundingClientRect();
+    bar.classList.toggle('stuck', sentinel.getBoundingClientRect().top < barRect.top - 1);
+    let active = null;
+    jumps.forEach(([b, card]) => { if (card.getBoundingClientRect().top <= barRect.bottom + 40) active = b; });
+    if (!active && jumps.length) active = jumps[0][0];
+    jumps.forEach(([b]) => b.classList.toggle('on', b === active));
+    if (active && active.dataset.was !== '1') {
+      jumps.forEach(([b]) => { b.dataset.was = ''; });
+      active.dataset.was = '1';
+      const row = active.parentElement;
+      const l = active.offsetLeft - row.offsetLeft;
+      if (l < row.scrollLeft || l + active.offsetWidth > row.scrollLeft + row.clientWidth) row.scrollTo({ left: l - 16 });
+    }
+    root.style.setProperty('--mx-dock-h', barRect.height + 'px');
+  }
   function render() {
     root.replaceChildren();
     const top = h('div', 'mx-top');
@@ -885,14 +958,37 @@ window.Mixer = (() => {
     title.appendChild(h('h2', null, desk === 'foh' ? 'FOH X32' : 'Monitor X32'));
     title.appendChild(h('p', null, `From the Sunday scenes, imported ${S.imported}.`));
     top.appendChild(title);
-    const controls = h('div', 'mx-controls');
-    controls.appendChild(seg('Console', [['foh', 'FOH X32'], ['mon', 'Monitor X32']], desk, v => { desk = v; render(); }));
-    controls.appendChild(seg('View', [['strip', 'Strip'], ['faders', 'Faders'], ['routing', 'Routing']], tab, v => { tab = v; render(); }));
-    controls.appendChild(seg('FOH', [[false, 'Without Waves'], [true, 'With Waves']], V.state.waves, v => { V.setState({ waves: v }); render(); }));
-    controls.appendChild(seg('Service', [['English', 'English'], ['Malayalam', 'Malayalam']], V.state.service, v => { V.setState({ service: v }); render(); }));
-    top.appendChild(controls);
     root.appendChild(top);
 
+    sentinel = h('div', 'mx-sentinel');
+    bar = h('div', 'mx-dock');
+    const controls = h('div', 'mx-controls');
+    controls.appendChild(ctl('Console', [['foh', 'FOH X32'], ['mon', 'Monitor X32']], desk, v => go(() => { desk = v; })));
+    controls.appendChild(ctl('View', [['strip', 'Strip'], ['faders', 'Faders'], ['routing', 'Routing']], tab, v => go(() => { tab = v; })));
+    controls.appendChild(ctl('FOH', [[false, 'Without Waves'], [true, 'With Waves']], V.state.waves, v => { V.setState({ waves: v }); render(); }));
+    controls.appendChild(ctl('Service', [['English', 'English'], ['Malayalam', 'Malayalam']], V.state.service, v => { V.setState({ service: v }); render(); }));
+    bar.appendChild(controls);
+    if (tab === 'strip') {
+      if (desk === 'mon' && kind === 'mtx') kind = 'ch';
+      const nav = h('div', 'mx-step');
+      const prev = h('button', 'mx-step-btn', '‹');
+      prev.setAttribute('aria-label', 'Previous');
+      prev.addEventListener('click', () => step(-1));
+      const next = h('button', 'mx-step-btn', '›');
+      next.setAttribute('aria-label', 'Next');
+      next.addEventListener('click', () => step(1));
+      nav.appendChild(prev);
+      nav.appendChild(h('span', 'mx-step-name', stripName()));
+      nav.appendChild(next);
+      bar.appendChild(nav);
+    }
+    bar.appendChild(h('nav', 'mx-jump'));
+    root.appendChild(sentinel);
+    root.appendChild(bar);
+    renderBody();
+    sections();
+  }
+  function renderBody() {
     if (tab === 'strip') {
       if (desk === 'mon' && kind === 'mtx') kind = 'ch';
       const shows = [['ch', 'Channels'], ['bus', 'Buses']];
@@ -946,6 +1042,8 @@ window.Mixer = (() => {
     root = container;
     onShow = show;
     render();
+    document.addEventListener('scroll', () => requestAnimationFrame(track), { capture: true, passive: true });
+    window.addEventListener('resize', () => requestAnimationFrame(track));
   }
   // Opens a FOH channel strip (used by the "See channel N in the mixer" links).
   function select(c) {
@@ -955,5 +1053,13 @@ window.Mixer = (() => {
     tab = 'strip';
     if (root) render();
   }
-  return { build, select, render };
+  // Opens the main bus or a matrix strip (used by the checklists).
+  function openMatrix(m) {
+    desk = 'foh';
+    kind = 'mtx';
+    mtx = m;
+    tab = 'strip';
+    if (root) render();
+  }
+  return { build, select, openMatrix, render };
 })();
