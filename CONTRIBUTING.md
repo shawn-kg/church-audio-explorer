@@ -28,6 +28,22 @@ Thanks for helping keep the audio guide accurate. Every change goes through a pu
 - **Change where an input goes:** after the FOH X32, each input feeds the destinations in `DESTINATIONS` (main PA, stream, monitors). They are listed under "After FOH, goes to" in its panel, and tapping one draws that branch on the map. Most inputs use `SENDS.default`. To give one input a different set, add it to `SENDS`, for example `click: ['monitor']`.
 - **Add a tour:** add an entry to `TOURS`. Each pair of neighbouring stops must be joined by a cable, or the check will fail.
 
+## Updating the console settings
+
+The "At the console" sections and the console view come from `js/scenes.js`, which is generated from our Sunday scenes. Don't edit it by hand. When the scenes or the SuperRack session change:
+
+1. Export the four X32 scenes (`.scn`) and save the SuperRack Performer session (`.sprk`).
+2. From the repository root, run:
+
+```bash
+python3 scripts/import-scenes.py --foh "Sunday Service.scn" --foh-waves "Sunday Waves.scn" --mon-en "Sund English.scn" --mon-mal "Sund Mal.scn" --superrack "FOH_5.sprk"
+```
+
+3. Run `npm test`. It also checks that the "After FOH, goes to" rules in `js/data.js` (`SENDS`) still match the scenes' real routing, and names any input that changed.
+4. Commit only `js/scenes.js`. Keep the raw scene and session files out of the repository: they contain people's names, and the repository may be public.
+
+If different SuperRack racks come into use, pass them with `--active-racks`, for example `--active-racks 1,8-16`.
+
 ## Check locally (optional)
 
 With Node 18 or newer installed:

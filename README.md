@@ -44,6 +44,9 @@ index.html                 page skeleton
 css/style.css              colors, type and layout
 js/data.js                 all content: stops, cables, tours, console view
 js/app.js                  drawing and interaction
+js/scenes.js               console settings, generated from our Sunday scenes
+js/scene-view.js           shows those settings in the panels and the console view
+scripts/import-scenes.py   turns exported X32 scenes and the SuperRack session into js/scenes.js
 scripts/validate-data.js   data checks run by npm test and CI
 .github/                   CI workflow and pull request template
 ```
