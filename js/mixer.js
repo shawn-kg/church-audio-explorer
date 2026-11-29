@@ -352,7 +352,7 @@ window.Mixer = (() => {
       if (foh) row.appendChild(gainGauge(foh.gainDb));
       row.appendChild(kv([
         ['Source', monSource(n)],
-        ['Gain', foh ? `Set at FOH (${db(foh.gainDb)}), before the split` : 'The FOH talkback\'s own level'],
+        ['Gain', foh ? `Set at FOH (${db(foh.gainDb)} as saved; it changes week to week), before the split` : 'The FOH talkback\'s own level'],
         ['Trim', db(ch.trimDb)],
         ['Low cut', ch.lowCut.on ? `${hz(ch.lowCut.hz)}, ${ch.lowCut.slope} dB/octave` : 'Off']
       ]));
@@ -379,7 +379,7 @@ window.Mixer = (() => {
       ['Low cut', ch.lowCut.on ? `${hz(ch.lowCut.hz)}, ${ch.lowCut.slope} dB/octave` : 'Off']
     ]));
     pre.appendChild(row);
-    if (viaWaves) pre.appendChild(h('p', 'mx-note', 'Gain is set on this preamp before the signal goes out to SuperRack, so it still matters with Waves on.'));
+    pre.appendChild(h('p', 'mx-note', 'Gain changes week to week: it is set at soundcheck for whoever is singing or playing, so this is just the value saved in the scene.' + (viaWaves ? ' It is set on this preamp before the signal goes out to SuperRack, so it still matters with Waves on.' : '')));
     wrap.appendChild(pre);
     wrap.appendChild(gateCard(ch.gate, viaWaves ? 'Off here: SuperRack handles this channel.' : null));
     wrap.appendChild(eqCard(ch, viaWaves ? 'X32 EQ is off here: SuperRack does the EQ on this channel. The curve shows the X32 low cut only.' : null));

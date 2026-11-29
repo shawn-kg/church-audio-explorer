@@ -74,7 +74,7 @@ window.SceneView = (() => {
     const off = viaWaves && !ch.comp.on && !ch.eq.on ? ' (SuperRack does this)' : '';
     const insert = ch.insert ? (fohScene().fx[ch.insert.slice(2, 3)] ? 'X32 ' + (FX[fohScene().fx[ch.insert.slice(2, 3)]] || 'effect') : ch.insert) : null;
     return rows([
-      ch.gainDb != null && ['Preamp', `${db(ch.gainDb).replace('+', '+')} gain, 48V ${ch.phantom ? 'on' : 'off'}`],
+      ch.gainDb != null && ['Preamp', `${db(ch.gainDb).replace('+', '+')} gain as saved (it changes week to week), 48V ${ch.phantom ? 'on' : 'off'}`],
       viaWaves && ['Source', 'Comes back from SuperRack on the USB card'],
       ['Low cut', ch.lowCut.on ? hz(ch.lowCut.hz) : 'Off' + off],
       ['Gate', ch.gate.on ? `On, threshold ${db(ch.gate.thresholdDb)}` : 'Off' + off],
