@@ -729,7 +729,7 @@ window.Mixer = (() => {
     const streamOut = fohOutputsOf('matrix 3').concat(fohOutputsOf('matrix 4'));
     sec.appendChild(chainList([
       ['Subgroups', 'each at its own level']
-    ].concat([[`Matrix 3–4: ${mtxName(3)}`, null]], insStep, [['Stream', streamOut.length ? `output ${streamOut.join(' and ')}` : null]])));
+    ].concat([[`Matrix 3–4: ${mtxName(3)}`, null]], insStep, [['Stream encoder', streamOut.length ? `from output ${streamOut.join(' and ')}` : null]])));
     const b = f.buses;
     sec.appendChild(h('p', null, `The livestream does not take the main mix. It is rebuilt from the subgroups, so the stream gets its own balance: the room is loud with drums and amps the stream never hears, so the stream needs more of them. Room mics (bus 7–8, ${db(b[7].matrixSends[3])}) and the Misc bus (${db(b[9].matrixSends[3])}, an extra feed of the wireless mics) only go to the stream, never to the room. Vocals go in at ${db(b[6].matrixSends[3])} and Band at ${db(b[1].matrixSends[3])}.`));
     sec.appendChild(h('p', 'mx-note', `Matrix 5 (${mtxName(5)}) gets sends too, but nothing listens to it on Sundays. Switch "FOH" above to compare the livestream insert with and without Waves.`));

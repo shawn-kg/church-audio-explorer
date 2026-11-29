@@ -345,9 +345,8 @@ window.STOPS = {
     label: 'Stream', x: 470, y: 650, gear: 'Matrix output on the FOH X32', signal: 'line', kind: 'board',
     what: 'The livestream mix, built on a matrix output of the FOH X32.',
     flow: 'A matrix blends the main mix and buses into a separate mix. The stream needs one because the room is already loud: drums and guitar amps reach the congregation directly, but the stream only hears what the console sends it.',
-    ours: 'Matrix 3–4 on the FOH X32, out of outputs 7 and 8. It is built from the subgroups rather than the main mix, adds the room mics, and runs through SuperRack rack 1 as an insert.',
-    wrong: 'Stream sounds thin or vocal-heavy: the room mix relies on acoustic sound the stream never hears. Bring up instruments and room mics in the matrix.',
-    confirm: ['What device receives outputs 7 and 8 (stream computer, encoder).']
+    ours: 'Matrix 3–4 on the FOH X32, out of outputs 7 and 8. It is built from the subgroups rather than the main mix, adds the room mics, and runs through SuperRack rack 1 as an insert. Outputs 7 and 8 feed the stream encoder, which turns the audio into the online stream.',
+    wrong: 'Stream sounds thin or vocal-heavy: the room mix relies on acoustic sound the stream never hears. Bring up instruments and room mics in the matrix. No audio on the stream at all: check the matrix 3–4 mutes and the encoder\'s audio input.'
   },
   mainL: {
     label: 'Main L', x: 150, y: 425, gear: 'Main speaker, hung above the stage', signal: 'line', kind: 'out',
