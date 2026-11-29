@@ -243,6 +243,7 @@ h3.mx-title { margin-bottom: 8px; }
 .mx-table td { padding: 4px 8px; border-bottom: 1px solid #142033; color: #d6dfeb; }
 .mx-table tr.hl td { background: #171433; color: var(--ink); }
 .mx-top + .seg { margin-bottom: 10px; }
+.mx-picker.mx-picker-out { grid-template-columns: repeat(7, minmax(0, 1fr)); max-width: 760px; }
 .fdr-controls { align-items: center; margin-bottom: 12px; gap: 10px 20px; }
 .fdr-sof { display: flex; align-items: center; gap: 10px; }
 .fdr-sof select { background: var(--bg); color: var(--ink); border: 1px solid var(--edge); border-radius: 10px; padding: 7px 10px; min-height: 40px; font-size: 14px; }

@@ -133,7 +133,7 @@ def channel(d, c, headamp=True):
 def dynamics(dyn):
     return {'on': dyn[0] == 'ON', 'mode': dyn[1], 'detect': dyn[2], 'thresholdDb': float(dyn[4]), 'ratio': float(dyn[5]),
             'knee': float(dyn[6]), 'makeupDb': float(dyn[7]), 'attackMs': float(dyn[8]), 'holdMs': float(dyn[9]),
-            'releaseMs': float(dyn[10]), 'mixPct': float(dyn[13])}
+            'releaseMs': float(dyn[10]), 'mixPct': float(dyn[-2])}
 
 
 def eq(d, prefix, count):
@@ -173,6 +173,25 @@ def bus_strip(d, b):
                         if d.get(f'{p}/mix/{m:02d}', ['OFF'])[0] == 'ON' and level(d[f'{p}/mix/{m:02d}'][1]) is not None},
         **color(d, p),
     }
+    if ins[0] == 'ON' and ins[2] != 'OFF':
+        strip['insert'] = ins[2]
+    return strip
+
+
+def out_strip(d, p):
+    """A matrix or the main bus: 6-band EQ, compressor, insert, fader and (for main) matrix sends."""
+    mix = d[p + '/mix']
+    ins = d[p + '/insert']
+    strip = {
+        'eq': eq(d, p, 6),
+        'comp': dynamics(d[p + '/dyn']),
+        'fader': {'on': mix[0] == 'ON', 'db': level(mix[1])},
+        **color(d, p),
+    }
+    sends = {m: level(d[f'{p}/mix/{m:02d}'][1]) for m in range(1, 7)
+             if d.get(f'{p}/mix/{m:02d}', ['OFF'])[0] == 'ON' and level(d[f'{p}/mix/{m:02d}'][1]) is not None}
+    if sends:
+        strip['matrixSends'] = sends
     if ins[0] == 'ON' and ins[2] != 'OFF':
         strip['insert'] = ins[2]
     return strip
@@ -246,6 +265,8 @@ def foh_scene(path):
         'mainToMatrix': main_mtx,
         'dca': {i: d.get(f'/dca/{i}/config', [''])[0] for i in range(1, 9)},
         'outputs': {i: out_source(d[f'/outputs/main/{i:02d}'][0]) for i in range(1, 17)},
+        'matrixStrips': {m: out_strip(d, f'/mtx/{m:02d}') for m in range(1, 7)},
+        'mainStrip': out_strip(d, '/main/st'),
         'matrixInserts': {m: d[f'/mtx/{m:02d}/insert'][2] for m in range(1, 7) if d[f'/mtx/{m:02d}/insert'][0] == 'ON'},
         'fromSuperRack': from_card,
         'fx': {i: d.get(f'/fx/{i}', [''])[0] for i in range(1, 9)},

@@ -208,6 +208,7 @@ window.Mixer = (() => {
   let bus = 5;        // the selected bus
   let layer = 'in1';  // the fader page
   let sof = null;     // monitor X32: the mix shown as "sends on fader"
+  let mtx = 'main';   // the selected output strip: 'main' or a matrix number
   const FX = { DES2: 'De-esser', LIM: 'Limiter', HALL: 'Hall reverb', PLAT: 'Plate reverb', 'D/RV': 'Delay and reverb', VRM: 'Vintage room', P1A: 'Pultec-style EQ', GEQ: 'Graphic EQ' };
   const FOH_BUS = { 1: 'Band', 3: 'Drums', 5: 'Parallel drums', 6: 'Vocals', 7: 'Room', 9: 'Misc (to the stream)', 10: 'Talkback', 11: 'FX', 13: 'Instrument reverb', 14: 'Vocal reverb', 15: 'Vocal delay', 16: 'Drum reverb' };
   const MON_BUS = { 2: 'Joji in-ear', 4: 'Visuals P2', 5: 'Red in-ear', 6: 'Green in-ear', 7: 'Blue in-ear', 8: 'Yellow in-ear', 9: 'Misc (P16 16)', 10: 'Talkback (P16 15)', 11: 'Wedge L', 12: 'Wedge R', 13: 'Drum ears (P16 12)' };
@@ -467,6 +468,93 @@ window.Mixer = (() => {
     return wrap;
   }
 
+  /* ---------- main and matrix strips (FOH) ---------- */
+  const MTX_ROLE = {
+    main: 'The main L/R mix: every subgroup and direct channel meant for the room adds up here. It does not drive a speaker itself; it feeds the FOH PA and Subs matrices.',
+    1: 'Left side of the FOH PA. It takes the main mix at 0 dB and adds the low cut that splits the mains from the subs.',
+    2: 'Right side of the FOH PA, set the same as matrix 1.',
+    3: 'Left side of the livestream. It is rebuilt from the subgroups, not the main mix, so the stream gets its own balance, then goes through the limiter or SuperRack before the encoder.',
+    4: 'Right side of the livestream, set the same as matrix 3.',
+    5: 'An overflow feed for another room. It gets sends from the subgroups but nothing listens to it on Sundays.',
+    6: 'The subwoofers. It takes the main mix a little lower than the mains and keeps only the lows, so the subs and the mains each play their own range.'
+  };
+  const mtxLabel = m => m === 'main' ? 'Main L/R' : `Matrix ${m}: ${fohScene().matrices[m] || ''}`;
+  function rackChain(n) {
+    const rack = S.superrack.racks[n];
+    const snap = V.state.service === 'English' ? 'English Worship' : 'Malayalam';
+    const wrap = h('div');
+    wrap.appendChild(h('p', 'mx-sub', `Out on AUX 1–2 to USB card 1–2, through SuperRack rack ${n} (${rackName(n)}, ${snap} snapshot), and back.`));
+    const ol = h('ol', 'chain');
+    rack.plugins.forEach(p => {
+      const li = h('li', p.bypassed[snap] ? 'bypassed' : null, p.name);
+      if (p.bypassed[snap]) li.appendChild(h('span', 'by', ' bypassed'));
+      ol.appendChild(li);
+    });
+    wrap.appendChild(ol);
+    return wrap;
+  }
+  function matrixView(m) {
+    const f = fohScene();
+    const st = m === 'main' ? f.mainStrip : f.matrixStrips[m];
+    const wrap = h('div', 'mx-grid');
+    const role = h('section', 'mx-card mx-wide');
+    role.appendChild(h('h3', 'mx-title', m === 'main' ? 'What the main bus does' : 'What this matrix does'));
+    role.appendChild(h('p', null, MTX_ROLE[m]));
+    const cuts = st.eq.on ? st.eq.bands.filter(b => ['LCut', 'HCut'].includes(b.type)) : [];
+    if (m === 1 || m === 2 || m === 6) {
+      const pa = f.matrixStrips[1].eq.bands.find(b => b.type === 'LCut');
+      const sub = f.matrixStrips[6].eq.bands.find(b => b.type === 'HCut');
+      if (pa && sub && f.matrixStrips[1].eq.on && f.matrixStrips[6].eq.on) role.appendChild(h('p', null, `Together the FOH PA and Subs matrices make a crossover. The PA has a low cut at ${hz(pa.hz)} and the subs a high cut at ${hz(sub.hz)}, so the lows go to the subs and the mains stay clean. That's why the subs need their own matrix and can't just share the main mix.`));
+    } else if (cuts.length) {
+      role.appendChild(h('p', null, cuts.map(b => `${b.type === 'LCut' ? 'Low cut' : 'High cut'} at ${hz(b.hz)}.`).join(' ')));
+    }
+    wrap.appendChild(role);
+    wrap.appendChild(eqCard(st, m === 'main' ? 'EQ is off on the main bus; the graphic EQ insert shapes the room instead.' : 'EQ is off on this matrix.', 'EQ (6 bands)'));
+    wrap.appendChild(compCard(st.comp, 'Off on this ' + (m === 'main' ? 'bus.' : 'matrix.')));
+    const ins = card('Insert', 'c-ins');
+    if (st.insert && /^AUX/.test(st.insert) && S.superrack.racks[1]) ins.appendChild(rackChain(1));
+    else if (st.insert) {
+      ins.appendChild(fxInsert(st.insert));
+      if (m === 'main') ins.appendChild(h('p', 'mx-note', 'A graphic EQ on the main mix, used to tune the PA to the room.'));
+      if (m === 3 || m === 4) ins.appendChild(h('p', 'mx-note', 'A limiter catches peaks so the encoder never gets a clipped signal. With Waves on, SuperRack rack 1 does this job.'));
+    } else ins.appendChild(h('p', 'mx-note', 'No insert.'));
+    wrap.appendChild(ins);
+
+    const fad = card('Fader and destinations', 'c-main');
+    const fr = h('div', 'mx-row');
+    fr.appendChild(faderGraph(st.fader));
+    const outs = m === 'main' ? [] : fohOutputsOf('matrix ' + m);
+    const dest = { 1: 'Main speakers', 2: 'Main speakers', 3: 'Stream encoder', 4: 'Stream encoder', 5: 'Not connected', 6: 'Subwoofers' };
+    fr.appendChild(kv([
+      ['Fader', db(st.fader.db)],
+      m === 'main' && ['Feeds', Object.entries(st.matrixSends || {}).map(([x, v]) => `Matrix ${x} (${f.matrices[x]}) ${db(v)}`).join(', ')],
+      outs.length && ['Outputs', outs.map(o => 'Output ' + o).join(', ')],
+      m !== 'main' && ['Goes to', dest[m]],
+      ['Saved as', st.fader.on ? 'Unmuted' : 'Muted']
+    ]));
+    fad.appendChild(fr);
+    wrap.appendChild(fad);
+
+    const feeds = [];
+    if (m === 'main') {
+      [1, 3, 5, 6].forEach(b => f.buses[b].toMain && feeds.push([`Bus ${b}: ${FOH_BUS[b]}`, 'assigned']));
+      for (let c = 1; c <= 32; c++) if (f.channels[c].toMain) feeds.push([`Ch ${c}: ${label(c)}`, 'direct']);
+    } else {
+      const ms = f.mainStrip.matrixSends || {};
+      if (ms[m] != null) feeds.push(['Main L/R', ms[m]]);
+      for (let b = 1; b <= 16; b++) {
+        const v = f.buses[b].matrixSends && f.buses[b].matrixSends[m];
+        if (v == null) continue;
+        if (b % 2 === 0 && f.buses[b - 1].name === f.buses[b].name) continue;
+        feeds.push([`Bus ${b}: ${FOH_BUS[b] || f.buses[b].name}`, v]);
+      }
+    }
+    const who = card(m === 'main' ? 'What feeds the main bus' : 'What feeds this matrix', 'c-main', 'mx-wide');
+    who.appendChild(feeds.length ? bars(feeds, m === 'main' ? null : 'Send levels into this matrix. Linked bus pairs are shown once.') : h('p', 'mx-note', 'Nothing is sent here.'));
+    wrap.appendChild(who);
+    return wrap;
+  }
+
   /* ---------- fader pages ---------- */
   function miniFader(dbv) {
     const s = sv('svg', { viewBox: '0 0 36 150', class: 'fdr-svg', 'aria-hidden': 'true' });
@@ -538,8 +626,9 @@ window.Mixer = (() => {
     } else if (layer === 'bus') {
       Object.entries(F.bus).forEach(([b, f]) => items.push({ num: 'Bus ' + b, name: busName(+b), color: f.color, inverted: f.inverted, db: f.db, on: f.on, open: openBus(+b) }));
     } else {
-      Object.entries(F.mtx).forEach(([i, f]) => items.push({ num: 'Mtx ' + i, name: f.name || 'Matrix ' + i, color: f.color, inverted: f.inverted, db: f.db, on: f.on }));
-      if (F.main.st) items.push({ num: 'Main', name: 'Main L/R', color: 'WH', db: F.main.st.db, on: F.main.st.on });
+      const openMtx = m => desk === 'foh' ? () => { kind = 'mtx'; mtx = m; tab = 'strip'; render(); } : null;
+      Object.entries(F.mtx).forEach(([i, f]) => items.push({ num: 'Mtx ' + i, name: f.name || 'Matrix ' + i, color: f.color, inverted: f.inverted, db: f.db, on: f.on, open: openMtx(+i) }));
+      if (F.main.st) items.push({ num: 'Main', name: 'Main L/R', color: 'WH', db: F.main.st.db, on: F.main.st.on, open: openMtx('main') });
       if (F.main.m) items.push({ num: 'Mono', name: 'Main mono', color: 'WH', db: F.main.m.db, on: F.main.m.on });
       Object.entries(F.dca).forEach(([i, f]) => items.push({ num: 'DCA ' + i, name: DCA[f.name] || f.name || 'DCA ' + i, color: f.color, db: f.db, on: f.on }));
     }
@@ -805,7 +894,25 @@ window.Mixer = (() => {
     root.appendChild(top);
 
     if (tab === 'strip') {
-      root.appendChild(seg('Show', [['ch', 'Channels'], ['bus', 'Buses']], kind, v => { kind = v; render(); }));
+      if (desk === 'mon' && kind === 'mtx') kind = 'ch';
+      const shows = [['ch', 'Channels'], ['bus', 'Buses']];
+      if (desk === 'foh') shows.push(['mtx', 'Main and matrices']);
+      root.appendChild(seg('Show', shows, kind, v => { kind = v; render(); }));
+      if (kind === 'mtx') {
+        const mp = h('div', 'mx-picker mx-picker-out');
+        ['main', 1, 2, 3, 4, 5, 6].forEach(n => {
+          const b = h('button', 'mx-ch' + (n === mtx ? ' on' : ''));
+          b.appendChild(h('b', null, n === 'main' ? 'Main' : 'Mtx ' + n));
+          b.appendChild(h('span', null, n === 'main' ? 'L/R' : fohScene().matrices[n]));
+          b.setAttribute('aria-pressed', String(n === mtx));
+          b.addEventListener('click', () => { mtx = n; render(); });
+          mp.appendChild(b);
+        });
+        root.appendChild(mp);
+        root.appendChild(h('h3', 'mx-chname', mtxLabel(mtx)));
+        root.appendChild(matrixView(mtx));
+        return;
+      }
       const picker = h('div', 'mx-picker');
       const count = kind === 'ch' ? 32 : 16;
       for (let n = 1; n <= count; n++) {
