@@ -232,9 +232,36 @@ window.Mixer = (() => {
     const head = h('button', 'mx-head');
     head.appendChild(h('span', 'mx-title', title));
     head.appendChild(h('span', 'mx-more', 'What is this? ›'));
-    head.addEventListener('click', () => onShow(station));
+    head.addEventListener('click', () => explain(c, head, station));
     c.appendChild(head);
     return c;
+  }
+  // "What is this?" opens a short explanation inside the card, so no side panel is needed.
+  function explain(cardEl, head, id) {
+    const open = cardEl.querySelector(':scope > .mx-explain');
+    const more = head.querySelector('.mx-more');
+    if (!more.dataset.label) more.dataset.label = more.textContent;
+    if (open) {
+      open.remove();
+      more.textContent = more.dataset.label;
+      head.setAttribute('aria-expanded', 'false');
+      return;
+    }
+    const st = (window.CONSOLE || []).find(x => x.id === id);
+    if (!st) return onShow(id);
+    const box = h('div', 'mx-explain');
+    const add = (title, text) => {
+      if (!text) return;
+      box.appendChild(h('h4', null, title));
+      box.appendChild(h('p', null, text));
+    };
+    add('What it is', st.what);
+    add('What happens to the signal', st.flow);
+    add('Our setup', (V.consoleOurs && V.consoleOurs(id)) || st.ours);
+    add('What goes wrong', st.wrong);
+    head.after(box);
+    more.textContent = 'Hide ‹';
+    head.setAttribute('aria-expanded', 'true');
   }
   const status = on => h('span', 'mx-led' + (on ? ' on' : ''), on ? 'On' : 'Off');
   function kv(pairs) {
@@ -748,7 +775,7 @@ window.Mixer = (() => {
     const head = h('button', 'mx-head');
     head.appendChild(h('span', 'mx-title', 'From channels to the speakers and the stream'));
     head.appendChild(h('span', 'mx-more', 'What is a matrix? ›'));
-    head.addEventListener('click', () => onShow('c-main'));
+    head.addEventListener('click', () => explain(sec, head, 'c-main'));
     sec.appendChild(head);
     sec.appendChild(h('p', null, 'Most channels don\'t go straight to the main mix. Each one is assigned to a subgroup: a bus that adds similar channels together (all the vocals, all the drums), so one fader moves the whole group. The subgroups then feed the main L/R mix, and the main mix feeds the matrices that drive the speakers.'));
     sec.appendChild(h('p', null, 'A matrix is a mixer at the end of the console. It takes the main mix and buses and blends them into a new output with its own level and processing. We use three: the FOH PA, the subs and the livestream.'));
