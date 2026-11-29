@@ -99,9 +99,8 @@ window.STOPS = {
     label: 'Left sub snake', x: 325, y: 75, gear: '8-channel sub snake', signal: 'mic', kind: 'snake',
     what: 'A small box with eight XLR inputs, joined into one multicore cable.',
     flow: 'Each input stays a separate balanced mic-level signal; the multicore just bundles them. That saves running eight long cables across the stage.',
-    ours: 'It sits at the back of the stage, between the keys and the electric. It carries keys L/R (17, 18), electric L/R (19, 20), aux keys L/R (21, 22), and the red and green vocals (13, 14), which use its last two inputs. It runs to the main snake in the snake room.',
-    wrong: 'A dead channel that works when moved to another input points to a bad sub snake input. Keep the multicore out of walkways.',
-    confirm: ['Which sub snake input number each source uses.']
+    ours: 'It sits at the back of the stage, between the keys and the electric, and runs to the main snake in the snake room. Inputs: 1 Electric L (ch 19), 2 Electric R (ch 20), 3 Keys L (ch 17), 4 Keys R (ch 18), 5 Aux keys L (ch 21), 6 Aux keys R (ch 22), 7 Red vocal (ch 13), 8 Green vocal (ch 14).',
+    wrong: 'A dead channel that works when moved to another input points to a bad sub snake input. Keep the multicore out of walkways.'
   },
 
   /* ---------- Right of stage ---------- */
@@ -161,9 +160,8 @@ window.STOPS = {
     label: 'Right sub snake', x: 565, y: 75, gear: '8-channel sub snake', signal: 'mic', kind: 'snake',
     what: 'The second 8-input sub snake, on the right of the stage.',
     flow: 'Bundles eight balanced mic-level signals into one multicore that runs to the snake room.',
-    ours: 'It sits at the back of the stage, between the electric and the bass. It carries main and band talkback (1, 2), Joji (12), blue and yellow (15, 16), bass (23), and Malayalam keys L/R (31, 32).',
-    wrong: 'Same as the left sub snake: if a source works on another input, the input is bad. Label every input.',
-    confirm: ['Which sub snake input number each source uses.']
+    ours: 'It sits at the back of the stage, between the electric and the bass. Inputs: 1 Main talkback (ch 1), 2 Band talkback (ch 2), 3 Yellow vocal (ch 16), 4 Blue vocal (ch 15), 5 Joji (ch 12), 6 Malayalam keys L (ch 31), 7 Malayalam keys R (ch 32), 8 Bass (ch 23).',
+    wrong: 'Same as the left sub snake: if a source works on another input, the input is bad. Note that yellow (3) comes before blue (4) here.'
   },
 
   /* ---------- Front of house (the congregation side) ---------- */
