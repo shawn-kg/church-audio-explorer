@@ -100,7 +100,7 @@ window.GUIDE = {
             { t: 'Do Set up.', go: 'setup' },
             { t: 'Soundcheck: lead vocal, backing vocals, then instruments.' },
             { t: 'Using Waves? Press [[Waves]] and check every signal still comes through.', show: { stop: 'mac' } },
-            { t: 'Ask visuals to open Spotify on their computer, then press [[Play Spotify]]. Music should fade in and the button change to Pause Spotify.', why: 'Playback comes from the visuals Mac mini on Aux In 5–6.', show: { stop: 'visualsP2' } },
+            { t: 'Ask visuals to play Spotify on their computer, then press [[Unmute Spotify]] and check you hear it.', why: 'Spotify plays on the visuals computer and reaches the X32 on Aux In 5–6. The Stream Deck buttons only mute and unmute that aux on the X32; they don\'t start or stop Spotify.', show: { stop: 'visualsP2' } },
             { t: 'Wireless: fresh batteries, signal on mics 1–3, no dropouts, the right mic to the right person.', show: { stop: 'receivers' } },
             { t: 'Pastor mic (Wireless 1, purple tape): clear t, s and k without harshness, steady level.', show: { ch: 8 } },
             { t: 'Pray with the team!' }
@@ -109,8 +109,8 @@ window.GUIDE = {
         {
           title: '1 · Opening and announcements',
           steps: [
-            { t: 'During the countdown, press [[Play Spotify]].' },
-            { t: 'With 5 seconds left, press [[Pause Spotify]] to fade it out and mute it. If the buttons fail, fade Aux In 5–6 by hand.' },
+            { t: 'During the countdown, press [[Unmute Spotify]].' },
+            { t: 'With 5 seconds left, press [[Mute Spotify]]. If the buttons fail, mute Aux In 5–6 on the X32 by hand.' },
             { t: 'The opening mic is the priority. Keep any music bed low under speech.' },
             { t: 'Drums can be unmuted with their DCA at level: they won\'t be playing yet.' },
             { t: 'As the opening ends, fade in instruments and vocals for the first song and mute the opening wireless mic.' },
@@ -149,7 +149,7 @@ window.GUIDE = {
           title: '5 · Offering and closing',
           steps: [
             { t: 'Keep transitions calm and predictable. Confirm the last mic handoff.' },
-            { t: 'Press [[Play Spotify]] for the exit song.' }
+            { t: 'Ask visuals to play the exit song and press [[Unmute Spotify]].' }
           ]
         },
         {
@@ -178,7 +178,7 @@ window.GUIDE = {
         {
           title: '1 · Opening prayer',
           steps: [
-            { t: 'When the prayer is ready, press [[Pause Spotify]] (fades out and mutes the aux).' },
+            { t: 'When the prayer is ready, press [[Mute Spotify]].' },
             { t: 'The prayer mic is the priority. Music bed low or off. Watch for feedback if the mic moves in front of the speakers.' },
             { t: 'Malayalam keys and the Band DCA unmuted.', show: { ch: 31 } },
             { t: 'Room mics DCA at −8 to −10.', show: { stop: 'roomL' } },
@@ -232,14 +232,14 @@ window.GUIDE = {
           steps: [
             { t: 'Prioritise the mic; keep the room calm.' },
             { t: 'Be ready to hand a mic to whoever the pastor calls on: on and unmuted.' },
-            { t: 'Announcement mic clear and on top, then [[Play Spotify]] when announcements are done.' }
+            { t: 'Announcement mic clear and on top, then ask visuals for music and press [[Unmute Spotify]] when announcements are done.' }
           ]
         },
         {
           title: 'After the service',
           steps: [
             { t: 'Mute channels before anyone unplugs.' },
-            { t: 'Press [[Pause Spotify]] to fade out and mute the aux.' },
+            { t: 'Press [[Mute Spotify]].' },
             { t: 'Press [[Save Sunday Scene]].' },
             { t: 'Wireless batteries back in the charger. Wipe down the handhelds.', show: { stop: 'wireless' } },
             { t: 'Note anything to fix, then power off.', go: 'notes', go2: 'off' }
@@ -293,7 +293,7 @@ window.GUIDE = {
       title: 'No sound in the room',
       rows: [
         ['No sound at all', 'Main muted? Amps on? Main meters moving?', 'Unmute main, turn the amps on, check main routing.', { mtx: 'main' }],
-        ['Main meters move, room silent', 'DSP and amp rack on? Right outputs?', 'Check the amp rack and DSP, and that matrix 1–2 and 6 feed them.', { mtx: 1 }],
+        ['Main meters move, room silent', 'Amps on? Right outputs?', 'Check the amps are on, and that matrix 1–2 and 6 feed them.', { mtx: 1 }],
         ['Some sound, very quiet', 'DCA down? Matrix feeding the mains?', 'Raise the DCA or main; check the matrix sends.', { mtx: 1 }]
       ]
     },
@@ -330,7 +330,7 @@ window.GUIDE = {
     {
       title: 'Playback (Spotify)',
       rows: [
-        ['No playback', 'Aux 5–6 muted? Stream Deck button?', 'Unmute Aux 5–6, use Play/Pause Spotify, check the source.', { stop: 'visualsP2' }],
+        ['No playback', 'Aux 5–6 muted? Stream Deck button?', 'Press Unmute Spotify (or unmute Aux 5–6 by hand); check Spotify is playing on the visuals computer.', { stop: 'visualsP2' }],
         ['Too loud or quiet', 'Aux fader?', 'Adjust Aux In 5–6; keep it under speech.', null]
       ]
     },

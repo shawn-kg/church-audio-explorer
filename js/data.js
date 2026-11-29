@@ -297,9 +297,8 @@ window.STOPS = {
     label: 'Xvive ×5', x: 58, y: 215, gear: 'Xvive U45 in-ear systems', signal: 'monitor', kind: 'hub',
     what: 'Five wireless in-ear transmitters, one for each singer, each paired with a receiver pack the singer wears.',
     flow: 'Each transmitter takes one mono mix and sends it by radio to its receiver. They are raised high on a mic stand and bar so the radio path to the singers stays clear.',
-    ours: 'In the side space to the left of the stage. Five lines come from the monitor mixer: one long XLR, plus four over a 4-channel XLR-over-etherCON run.',
-    wrong: 'Dropouts: a body or object is blocking the line of sight, or the pair has lost its link. Charge every pack before service.',
-    confirm: ['Which transmitter belongs to which singer.']
+    ours: 'In the side space to the left of the stage. Five lines come from the monitor mixer: one long XLR, plus four over a 4-channel XLR-over-etherCON run. Monitor X32 outputs 1–4 carry the Red, Green, Blue and Yellow mixes, and output 5 carries Joji\'s.',
+    wrong: 'Dropouts: a body or object is blocking the line of sight, or the pair has lost its link. Charge every pack before service.'
   },
 
   /* ---------- P16 personal mixers ---------- */
@@ -368,9 +367,8 @@ window.STOPS = {
     label: 'Sub L', x: 95, y: 450, gear: 'Subwoofer, on the floor', signal: 'line', kind: 'out',
     what: 'The left subwoofer, on the floor next to the stage.',
     flow: 'Subs play only the lowest notes, roughly below 100 Hz: kick, bass and the bottom of the keys. That frees the mains to play everything above.',
-    ours: 'Powered from the amps at FOH.',
-    wrong: 'Muddy or boomy room: too much sub, or the vocals are not using their low cut.',
-    confirm: ['Whether the subs get the main mix or their own bus, and the crossover point.']
+    ours: 'Powered from the amps at FOH. Fed by matrix 6 on the FOH X32: the main mix at −3.5 dB with a high cut at 82 Hz. The mains\' matrices cut below 80 Hz, so the subs and mains split the range between them.',
+    wrong: 'Muddy or boomy room: too much sub, or the vocals are not using their low cut.'
   },
   subR: {
     label: 'Sub R', x: 795, y: 450, gear: 'Subwoofer, on the floor', signal: 'line', kind: 'out',
