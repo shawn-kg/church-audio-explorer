@@ -121,7 +121,7 @@ window.GUIDE = {
           steps: [
             { t: 'Lead vocal stays on top.', show: { ch: 13 } },
             { t: 'Verses: instruments down slightly. Choruses: let the energy come, but no clipping.' },
-            { t: 'Room mics DCA at +5.', why: 'Room mics only feed the stream, so the stream hears the congregation singing.', show: { stop: 'roomL' } },
+            { t: 'Room mics DCA around −3. If the congregation is singing a lot, bring it up to +3.', why: 'Room mics only feed the stream, so the stream hears the congregation singing.', show: { stop: 'roomL' } },
             { t: 'Check the livestream.', show: { mtx: 3 } },
             { t: 'Watch for the pastor or speaker coming up: never muted when they speak. Bring the band down so they are heard.', show: { ch: 8 } },
             { t: 'If the pastor calls for praise, keep the band up, then fade it down and mute the DCAs. Vocal DCAs can be muted straight away.' }
@@ -132,7 +132,7 @@ window.GUIDE = {
           steps: [
             { t: 'Music fully down unless it is meant to be underneath.' },
             { t: 'Pastor mic steady: no sudden fader moves. Watch for feedback if they walk in front of the speakers.', show: { ch: 8 } },
-            { t: 'Room mics DCA just below −5.', show: { stop: 'roomL' } },
+            { t: 'Room mics DCA down to −8 to −10.', show: { stop: 'roomL' } },
             { t: 'Press [[Save English Ears]] to keep any monitor changes the singers made during the set.' },
             { t: 'Check the livestream.', show: { mtx: 3 } }
           ]
@@ -141,7 +141,7 @@ window.GUIDE = {
           title: '4 · Altar call and response',
           steps: [
             { t: 'Keep the speaker clear. Bring pads or keys in gently underneath if used.' },
-            { t: 'Going into a song? Bring band, vocals and room mics up.' }
+            { t: 'Going into a song? Bring band and vocals up, and room mics back to around −3.' }
           ]
         },
         {
@@ -180,7 +180,7 @@ window.GUIDE = {
             { t: 'When the prayer is ready, press [[Pause Spotify]] (fades out and mutes the aux).' },
             { t: 'The prayer mic is the priority. Music bed low or off. Watch for feedback if the mic moves in front of the speakers.' },
             { t: 'Malayalam keys and the Band DCA unmuted.', show: { ch: 31 } },
-            { t: 'Room mics DCA at −5.', show: { stop: 'roomL' } },
+            { t: 'Room mics DCA at −8 to −10.', show: { stop: 'roomL' } },
             { t: 'As the prayer finishes, bring the band up slowly and unmute vocals.' },
             { t: 'Check the livestream.', show: { mtx: 3 } }
           ]
@@ -191,7 +191,7 @@ window.GUIDE = {
             { t: 'Five vocal mics: Joji (12) and Red to Yellow (13–16).', show: { ch: 12 } },
             { t: 'Keep the worship leader up when they talk at the start and between songs. Lower the FX DCAs while they talk.' },
             { t: 'Lead vocal on top; everyone heard. Mute unused mics.', why: 'Every open mic picks up the stage and adds feedback risk.' },
-            { t: 'FX DCAs −5 to 0. Room mics DCA just below +5.' },
+            { t: 'FX DCAs −5 to 0. Room mics DCA around −3, or +3 if the congregation is singing a lot.', show: { stop: 'roomL' } },
             { t: 'Check the livestream.', show: { mtx: 3 } },
             { t: 'As they end: fade out the band, lower FX for the prayer, mute vocals, and make sure the Psalm reader is unmuted.' }
           ]
@@ -201,7 +201,7 @@ window.GUIDE = {
           steps: [
             { t: 'Music fully down. Reader mic clear and steady.' },
             { t: 'Press [[Load English Ears]].', show: { stop: 'monMixer' } },
-            { t: 'Room mics DCA at +2.' },
+            { t: 'Room mics DCA at −8 to −10 while they read.', show: { stop: 'roomL' } },
             { t: 'As they finish: fade in the band, unmute drums and vocals, set the DCAs for the first song.' },
             { t: 'A singer cut out when talking? Turn off their gate (usually PSE in Waves).', why: 'A gate closes when the input is quiet. Soft speaking can fall under its threshold.', show: { stop: 'mac' } },
             { t: 'Check the livestream.', show: { mtx: 3 } }
@@ -212,7 +212,7 @@ window.GUIDE = {
           steps: [
             { t: 'Confirm the English ears are loaded.' },
             { t: 'Rebalance band and vocals for the English set, lead vocal forward. Watch meters for clipping.' },
-            { t: 'FX DCAs −5 to 0. Room mics DCA just below +5.' },
+            { t: 'FX DCAs −5 to 0. Room mics DCA around −3, or +3 if the congregation is singing a lot.', show: { stop: 'roomL' } },
             { t: 'Check the livestream.', show: { mtx: 3 } },
             { t: 'As the leader prays out: fade the band, lower FX, unmute the pastor\'s mic.', show: { ch: 8 } },
             { t: 'After the prayer, mute the Vocals DCA, then fade out band and drums and mute their DCAs.' }
@@ -268,10 +268,11 @@ window.GUIDE = {
 
   // DCA positions by moment, from the manual. [low, high] in dB, or a word where the manual gives no number.
   moments: [
-    { id: 'worship', label: 'Worship', dca: { Vocals: [0, 2], Band: [-2, 0], Drums: [-2, 0], FX: [-5, 0], Room: [4, 5] }, note: 'Vocals at 0 or a little above, band and drums at 0 or a little below. Music averages −10 to −6 on the main meters.' },
-    { id: 'talk', label: 'Leader talking', dca: { Vocals: [0, 2], Band: 'lower', Drums: 'lower', FX: 'lower', Room: [4, 5] }, note: 'Lower the FX DCAs while the leader talks between songs so the words stay clear.' },
-    { id: 'psalm', label: 'Psalm reading', dca: { Vocals: 'muted', Band: 'down', Drums: 'down', FX: 'lower', Room: [2, 2] }, note: 'Music fully down, reader mic clear. Room mics at +2, ready for the next song.' },
-    { id: 'message', label: 'Prayer and message', dca: { Vocals: 'muted', Band: 'muted', Drums: 'muted', FX: 'lower', Room: [-6, -5] }, note: 'Speech averages −18 on the main meters. Small fader moves only.' }
+    { id: 'worship', label: 'Worship', dca: { Vocals: [0, 2], Band: [-2, 0], Drums: [-2, 0], FX: [-5, 0], Room: [-3, -3] }, note: 'Vocals at 0 or a little above, band and drums at 0 or a little below. Music averages −10 to −6 on the main meters.' },
+    { id: 'singing', label: 'Congregation singing loudly', dca: { Vocals: [0, 2], Band: [-2, 0], Drums: [-2, 0], FX: [-5, 0], Room: [3, 3] }, note: 'Room mics up to +3 so the stream hears the room singing along.' },
+    { id: 'talk', label: 'Leader talking', dca: { Vocals: [0, 2], Band: 'lower', Drums: 'lower', FX: 'lower', Room: [-10, -8] }, note: 'Room mics down whenever someone is speaking. Lower the FX DCAs while the leader talks between songs so the words stay clear.' },
+    { id: 'psalm', label: 'Psalm reading', dca: { Vocals: 'muted', Band: 'down', Drums: 'down', FX: 'lower', Room: [-10, -8] }, note: 'Music fully down, reader mic clear.' },
+    { id: 'message', label: 'Prayer and message', dca: { Vocals: 'muted', Band: 'muted', Drums: 'muted', FX: 'lower', Room: [-10, -8] }, note: 'Speech averages −18 on the main meters. Small fader moves only.' }
   ],
   meters: [
     ['Gain, most inputs', '−18 to −12'],
