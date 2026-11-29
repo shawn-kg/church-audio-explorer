@@ -22,7 +22,7 @@ window.Guide = (() => {
   const TABS = G.sections.map(s => [s.id, s.label]).concat([['levels', 'Levels'], ['trouble', 'Troubleshoot'], ['notes', 'Notes']]);
 
   /* ---------- small pieces ---------- */
-  // Turns "Press [[Play Spotify]]" into text with a Stream Deck key.
+  // Turns "Press [[Unmute Spotify]]" into text with a Stream Deck key.
   function rich(text) {
     const span = h('span', 'g-text');
     text.split(/(\[\[[^\]]+\]\])/).forEach(part => {
@@ -401,7 +401,7 @@ window.Guide = (() => {
     ['Load English Ears / Load Malayalam Ears', 'Loads the singers\' in-ear mixes on the monitor X32.'],
     ['Save English Ears', 'Keeps the singers\' monitor changes for next time.'],
     ['Waves', 'Routes channels 8–16 and the livestream through SuperRack.'],
-    ['Play / Pause Spotify', 'Fades playback (Aux In 5–6) in or out and mutes it.'],
+    ['Unmute / Mute Spotify', 'Unmutes or mutes playback (Aux In 5–6) on the X32. Spotify itself is played from the visuals computer.'],
     ['Shutdown', 'Puts both consoles into shutdown mode.']
   ];
   function panel(el) {

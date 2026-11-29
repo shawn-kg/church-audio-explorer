@@ -99,9 +99,8 @@ window.STOPS = {
     label: 'Left sub snake', x: 325, y: 75, gear: '8-channel sub snake', signal: 'mic', kind: 'snake',
     what: 'A small box with eight XLR inputs, joined into one multicore cable.',
     flow: 'Each input stays a separate balanced mic-level signal; the multicore just bundles them. That saves running eight long cables across the stage.',
-    ours: 'It sits at the back of the stage, between the keys and the electric. It carries keys L/R (17, 18), electric L/R (19, 20), aux keys L/R (21, 22), and the red and green vocals (13, 14), which use its last two inputs. It runs to the main snake in the snake room.',
-    wrong: 'A dead channel that works when moved to another input points to a bad sub snake input. Keep the multicore out of walkways.',
-    confirm: ['Which sub snake input number each source uses.']
+    ours: 'It sits at the back of the stage, between the keys and the electric, and runs to the main snake in the snake room. Inputs: 1 Electric L (ch 19), 2 Electric R (ch 20), 3 Keys L (ch 17), 4 Keys R (ch 18), 5 Aux keys L (ch 21), 6 Aux keys R (ch 22), 7 Red vocal (ch 13), 8 Green vocal (ch 14).',
+    wrong: 'A dead channel that works when moved to another input points to a bad sub snake input. Keep the multicore out of walkways.'
   },
 
   /* ---------- Right of stage ---------- */
@@ -161,9 +160,8 @@ window.STOPS = {
     label: 'Right sub snake', x: 565, y: 75, gear: '8-channel sub snake', signal: 'mic', kind: 'snake',
     what: 'The second 8-input sub snake, on the right of the stage.',
     flow: 'Bundles eight balanced mic-level signals into one multicore that runs to the snake room.',
-    ours: 'It sits at the back of the stage, between the electric and the bass. It carries main and band talkback (1, 2), Joji (12), blue and yellow (15, 16), bass (23), and Malayalam keys L/R (31, 32).',
-    wrong: 'Same as the left sub snake: if a source works on another input, the input is bad. Label every input.',
-    confirm: ['Which sub snake input number each source uses.']
+    ours: 'It sits at the back of the stage, between the electric and the bass. Inputs: 1 Main talkback (ch 1), 2 Band talkback (ch 2), 3 Yellow vocal (ch 16), 4 Blue vocal (ch 15), 5 Joji (ch 12), 6 Malayalam keys L (ch 31), 7 Malayalam keys R (ch 32), 8 Bass (ch 23).',
+    wrong: 'Same as the left sub snake: if a source works on another input, the input is bad. Note that yellow (3) comes before blue (4) here.'
   },
 
   /* ---------- Front of house (the congregation side) ---------- */
@@ -297,9 +295,8 @@ window.STOPS = {
     label: 'Xvive ×5', x: 58, y: 215, gear: 'Xvive U45 in-ear systems', signal: 'monitor', kind: 'hub',
     what: 'Five wireless in-ear transmitters, one for each singer, each paired with a receiver pack the singer wears.',
     flow: 'Each transmitter takes one mono mix and sends it by radio to its receiver. They are raised high on a mic stand and bar so the radio path to the singers stays clear.',
-    ours: 'In the side space to the left of the stage. Five lines come from the monitor mixer: one long XLR, plus four over a 4-channel XLR-over-etherCON run.',
-    wrong: 'Dropouts: a body or object is blocking the line of sight, or the pair has lost its link. Charge every pack before service.',
-    confirm: ['Which transmitter belongs to which singer.']
+    ours: 'In the side space to the left of the stage. Five lines come from the monitor mixer: one long XLR, plus four over a 4-channel XLR-over-etherCON run. Monitor X32 outputs 1–4 carry the Red, Green, Blue and Yellow mixes, and output 5 carries Joji\'s.',
+    wrong: 'Dropouts: a body or object is blocking the line of sight, or the pair has lost its link. Charge every pack before service.'
   },
 
   /* ---------- P16 personal mixers ---------- */
@@ -368,9 +365,8 @@ window.STOPS = {
     label: 'Sub L', x: 95, y: 450, gear: 'Subwoofer, on the floor', signal: 'line', kind: 'out',
     what: 'The left subwoofer, on the floor next to the stage.',
     flow: 'Subs play only the lowest notes, roughly below 100 Hz: kick, bass and the bottom of the keys. That frees the mains to play everything above.',
-    ours: 'Powered from the amps at FOH.',
-    wrong: 'Muddy or boomy room: too much sub, or the vocals are not using their low cut.',
-    confirm: ['Whether the subs get the main mix or their own bus, and the crossover point.']
+    ours: 'Powered from the amps at FOH. Fed by matrix 6 on the FOH X32: the main mix at −3.5 dB with a high cut at 82 Hz. The mains\' matrices cut below 80 Hz, so the subs and mains split the range between them.',
+    wrong: 'Muddy or boomy room: too much sub, or the vocals are not using their low cut.'
   },
   subR: {
     label: 'Sub R', x: 795, y: 450, gear: 'Subwoofer, on the floor', signal: 'line', kind: 'out',
