@@ -278,6 +278,17 @@ button.fdr:focus-visible { outline: 2px solid var(--mic); outline-offset: 1px; }
 .fdr-mute { font: 600 10.5px 'JetBrains Mono', monospace; text-transform: uppercase; border-radius: 5px; padding: 2px 8px; border: 1px solid #2a3850; color: #6d7d93; }
 .fdr-mute.none { text-transform: none; }
 .fdr-mute.on { background: #ff5a5a; border-color: #ff5a5a; color: #1a0606; }
+/* Mixer and Checklists: no page title or signal tours; the mixer has no side panel. */
+body:not([data-view="stage"]) .brand, body:not([data-view="stage"]) .tourbar { display: none; }
+body:not([data-view="stage"]) .top { justify-content: flex-end; padding-top: 14px; padding-bottom: 14px; }
+body[data-view="console"] .work { grid-template-columns: minmax(0, 1fr); }
+body[data-view="console"] .panel { display: none; }
+body[data-view="console"] .map { border-right: 0; }
+.mx-explain { margin: 0 0 10px; padding: 10px 12px; border-left: 2px solid var(--mic); background: #0a1220; border-radius: 0 8px 8px 0; }
+.mx-explain h4 { font: 600 13px Inter, sans-serif; color: var(--ink); margin: 8px 0 2px; }
+.mx-explain h4:first-child { margin-top: 0; }
+.mx-explain p { margin: 0; font-size: 13.5px; color: #c7d2e1; }
+
 /* ---------- checklists ---------- */
 .g-dock-row { display: flex; align-items: center; gap: 10px; }
 .g-tabs { flex-wrap: wrap; }
@@ -377,6 +388,8 @@ kbd.deck { display: inline-block; font: 600 12px Inter, sans-serif; color: #ffe9
   .zoom button { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--edge); background: rgba(12, 20, 34, .9); font-size: 22px; line-height: 1; cursor: pointer; backdrop-filter: blur(6px); }
   .zoom button:active { background: var(--surface-2); }
   #consoleView, #guideView { height: 100%; overflow-y: auto; padding: 16px 16px calc(var(--sheet-h, 116px) + 16px); }
+  body[data-view="console"] #consoleView { padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
+  body:not([data-view="stage"]) .top { padding-top: 8px; padding-bottom: 8px; }
   .g-dock .g-tabs { display: none; }
   .g-dock .g-tab-sel { display: block; }
   .g-dca { grid-template-columns: 5.2em minmax(0, 1fr) 6.4em; gap: 8px; font-size: 13px; }

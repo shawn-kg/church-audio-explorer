@@ -695,6 +695,8 @@
   }
   function setView(v) {
     const isConsole = v === 'console', isGuide = v === 'guide', isStage = !isConsole && !isGuide;
+    // The page title, signal tours and (for the mixer) the side panel only belong to the stage view.
+    document.body.dataset.view = isConsole ? 'console' : isGuide ? 'guide' : 'stage';
     consoleView.hidden = !isConsole;
     guideView.hidden = !isGuide;
     stageView.hidden = !isStage;
@@ -709,8 +711,7 @@
       stopTour();
       const first = consoleView.querySelector('.stage-btn');
       if (first) { first.dataset.auto = '1'; first.click(); }
-      else { Mixer.render(); showStation(CONSOLE[0], true); }
-      if (narrow()) setSheet('peek');
+      else Mixer.render();
     } else if (isGuide) {
       stopTour();
       Guide.render();
@@ -762,6 +763,7 @@
   phoneQuery.addEventListener('change', () => { onLayout(); if (!current && !tour) renderIntro(); else if (current) select(current); });
 
   document.getElementById('legend').replaceWith(Object.assign(legendList(), { id: 'legend' }));
+  document.body.dataset.view = 'stage';
   draw();
   buildConsole();
   onLayout();
