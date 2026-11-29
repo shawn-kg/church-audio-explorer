@@ -345,9 +345,9 @@ window.STOPS = {
     label: 'Stream', x: 470, y: 650, gear: 'Matrix output on the FOH X32', signal: 'line', kind: 'board',
     what: 'The livestream mix, built on a matrix output of the FOH X32.',
     flow: 'A matrix blends the main mix and buses into a separate mix. The stream needs one because the room is already loud: drums and guitar amps reach the congregation directly, but the stream only hears what the console sends it.',
-    ours: 'A matrix on the FOH X32 feeds the stream.',
+    ours: 'Matrix 3–4 on the FOH X32, out of outputs 7 and 8. It is built from the subgroups rather than the main mix, adds the room mics, and runs through SuperRack rack 1 as an insert.',
     wrong: 'Stream sounds thin or vocal-heavy: the room mix relies on acoustic sound the stream never hears. Bring up instruments and room mics in the matrix.',
-    confirm: ['Which matrix it is, and what device receives it (stream computer, encoder).']
+    confirm: ['What device receives outputs 7 and 8 (stream computer, encoder).']
   },
   mainL: {
     label: 'Main L', x: 150, y: 425, gear: 'Main speaker, hung above the stage', signal: 'line', kind: 'out',
@@ -525,5 +525,5 @@ window.CONSOLE = [
   { id: 'c-ins', label: 'Insert', sub: 'Waves on the Mac', branch: true, what: 'The channel leaves the X32, runs through Waves SuperRack Performer on the Mac mini, and returns to the same channel.', flow: 'The round trip adds a few milliseconds of delay. If one mic of a pair is inserted and the other is not, the two can sound phasey.', ours: 'To be filled in: which plugins sit on which channels, and the buffer size.', wrong: 'If the Mac stops, inserted channels go silent. Bypass the insert on the X32 to get them back.' },
   { id: 'c-fad', label: 'Fader, mute, DCAs', sub: 'Level', what: 'The fader sets how much of the channel goes into the main mix. DCAs move groups of faders together.', flow: 'Faders change level after all the processing, so moving them does not change how hard the compressor works.', ours: 'To be filled in from the scene file: our DCA groups.', wrong: 'If a fader is near the bottom and the channel is still too loud, the gain is too high.' },
   { id: 'c-bus', label: 'Buses', sub: 'Effects, stream', what: 'Buses combine channels into extra mixes: reverb sends, the livestream, and subgroups.', flow: 'A pre-fader send ignores the channel fader; a post-fader send follows it. Effects sends are usually post-fader.', ours: 'To be filled in from the scene file.', wrong: 'Reverb still audible after a fader comes down: the reverb send is pre-fader.' },
-  { id: 'c-main', label: 'Main and matrix', sub: 'Outputs', what: 'The main L/R mix goes to the speakers. Matrix outputs make blends of the main mix and buses for other destinations.', flow: 'A matrix can feed the livestream a different balance than the room hears.', ours: 'To be filled in from the scene file.', wrong: 'Nothing anywhere: check the main fader and the main mute.' }
+  { id: 'c-main', label: 'Main and matrix', sub: 'Outputs', what: 'The main L/R mix goes to the speakers. Matrix outputs make blends of the main mix and buses for other destinations.', flow: 'A matrix can feed the livestream a different balance than the room hears.', ours: 'Main L/R feeds matrix 1–2 (FOH PA) and matrix 6 (Subs). The livestream (matrix 3–4) is rebuilt from the subgroups instead, with room mics added. Overflow (matrix 5) is unused. The routing page in the mixer view walks through it.', wrong: 'Nothing anywhere: check the main fader and the main mute.' }
 ];

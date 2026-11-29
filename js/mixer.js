@@ -603,8 +603,9 @@ window.Mixer = (() => {
     });
     return ol;
   }
-  function routingView() {
+  function fohRoutingView() {
     const wrap = h('div', 'mx-grid');
+    wrap.appendChild(busesToMatrices());
     const intro = h('section', 'mx-card mx-wide');
     intro.appendChild(h('h3', 'mx-title', 'User In and User Out: how our routing works'));
     intro.appendChild(h('p', null, 'Normally each X32 channel takes the matching input: snake input 13 feeds channel 13. User In and User Out are the X32\'s own patch bays. Each of their 32 slots can pick any source, so a channel or an output can be re-pointed in the scene without moving a cable.'));
@@ -631,16 +632,147 @@ window.Mixer = (() => {
     const aes = f.patch.routing.AES50A.map((b, i) => [`AES50-A ${i * 8 + 1}–${i * 8 + 8}`, { 'AUX/TB': 'FOH aux ins and talkback', 'P169-16': 'P16 9–16 (unused)' }[b] || fohAes50(i * 8 + 1).replace(/ \d+( \(|$)/, ` ${b.replace(/\D+/, '')}$1`)]);
     wrap.appendChild(table('FOH → monitor X32 over AES50-A', ['Channels', 'What the FOH sends'], aes, r => /card/i.test(r[1])));
 
-    const m = S.monitor[V.state.service];
+    const back = [['FOH output 1', 'Monitor X32 output 9: Monitor Mix bus', 'Visuals P2'], ['FOH output 2', 'Monitor X32 output 10: Floor L bus', 'Wedge L amp'], ['FOH output 3', 'Monitor X32 output 11: Floor R bus', 'Wedge R amp'], ['FOH output 4', 'Monitor X32 output 12', 'Not used']];
+    wrap.appendChild(table('Mixes coming back from the monitor X32 (FOH outputs 1–4 take AES50-A 9–12)', ['FOH output', 'Carries', 'Goes to'], back));
+    return wrap;
+  }
+
+  // Where a FOH output's signal goes out. Outputs 1-4 are overridden by the routing block (AES50-A 9-12 from the monitor X32).
+  function fohOutputsOf(src) {
+    const f = fohScene();
+    return Object.entries(f.outputs).filter(([o, x]) => x === src && !(f.patch.routing.OUT[0] === 'A9-12' && o <= 4)).map(([o]) => +o);
+  }
+  function chainList(steps) {
+    const ol = h('ol', 'mx-flow');
+    steps.forEach(([a, b, cls]) => {
+      const li = h('li', cls || null);
+      li.appendChild(h('b', null, a));
+      if (b) li.appendChild(h('span', null, b));
+      ol.appendChild(li);
+    });
+    return ol;
+  }
+  // Channels → subgroups → main and matrices, built from the FOH scene.
+  function busesToMatrices() {
+    const f = fohScene();
+    const sec = h('section', 'mx-card mx-wide');
+    const head = h('button', 'mx-head');
+    head.appendChild(h('span', 'mx-title', 'From channels to the speakers and the stream'));
+    head.appendChild(h('span', 'mx-more', 'What is a matrix? ›'));
+    head.addEventListener('click', () => onShow('c-main'));
+    sec.appendChild(head);
+    sec.appendChild(h('p', null, 'Most channels don\'t go straight to the main mix. Each one is assigned to a subgroup: a bus that adds similar channels together (all the vocals, all the drums), so one fader moves the whole group. The subgroups then feed the main L/R mix, and the main mix feeds the matrices that drive the speakers.'));
+    sec.appendChild(h('p', null, 'A matrix is a mixer at the end of the console. It takes the main mix and buses and blends them into a new output with its own level and processing. We use three: the FOH PA, the subs and the livestream.'));
+
+    // channels grouped by where they go
+    const groups = {};
+    const direct = [], none = [];
+    for (let c = 1; c <= 32; c++) {
+      const ch = f.channels[c];
+      const g = Object.entries(ch.sends).filter(([, v]) => v === 'group').map(([b]) => +b);
+      g.forEach(b => (groups[b] = groups[b] || []).push(c));
+      if (ch.toMain) direct.push(c);
+      if (!g.length && !ch.toMain) none.push(c);
+    }
+    const names = cs => {
+      const seen = [];
+      cs.forEach(c => { const n = label(c).replace(/ [LR]$/, ''); if (!seen.includes(n)) seen.push(n); });
+      return seen.join(', ');
+    };
+    const mtxName = m => f.matrices[m];
+    const lvl = (st, m) => st.matrixSends && st.matrixSends[m] != null ? db(st.matrixSends[m]) : '—';
+    const busRows = [];
+    [1, 3, 5, 6, 7, 9, 11, 10].forEach(b => {
+      const st = f.buses[b];
+      const feeds = b === 9 || b === 10 ? Object.keys(f.channels).filter(c => f.channels[c].sends[b] != null && f.channels[c].sends[b] !== 'group').map(Number) : groups[b] || [];
+      const pair = f.buses[b + 1] && f.buses[b + 1].name === st.name ? `${b}–${b + 1}` : `${b}`;
+      busRows.push([`Bus ${pair}: ${FOH_BUS[b]}`, feeds.length ? names(feeds) : (b === 11 ? 'Effects' : '—'), st.toMain ? 'Yes' : 'No', lvl(st, 3)]);
+    });
+    if (direct.length) busRows.push(['No subgroup (straight to main)', names(direct), 'Yes', '—']);
+    const t = h('div', 'mx-table-wrap');
+    const tbl = h('table', 'mx-table');
+    const hr = h('tr');
+    ['Subgroup', 'Channels in it', 'To main L/R', 'To livestream'].forEach(x => hr.appendChild(h('th', null, x)));
+    tbl.appendChild(hr);
+    busRows.forEach(r => {
+      const tr = h('tr', r[2] === 'No' && r[3] !== '—' ? 'hl' : null);
+      r.forEach(x => tr.appendChild(h('td', null, x)));
+      tbl.appendChild(tr);
+    });
+    t.appendChild(tbl);
+    sec.appendChild(h('h4', null, 'Step 1: channels into subgroups'));
+    sec.appendChild(t);
+    sec.appendChild(h('p', 'mx-note', 'Highlighted rows reach the stream but not the room. ' + (direct.length ? `${names(direct)} skip the subgroups and go straight to main, and also feed the Misc bus for the stream. ` : '') + (none.length ? `${names(none)} reach no speaker at all: they only go to the monitors.` : '')));
+
+    sec.appendChild(h('h4', null, 'Step 2: the main mix into the PA matrices'));
+    const st = S.foh.faders.main.st;
+    const pa = fohOutputsOf('matrix 1').concat(fohOutputsOf('matrix 2'));
+    const subs = fohOutputsOf('matrix 6');
+    sec.appendChild(chainList([
+      ['Subgroups', 'Band, Drums, Parallel drums, Vocals, plus the wireless mics direct'],
+      ['Main L/R', `fader ${db(st.db)}`],
+      [`Matrix 1–2: ${mtxName(1)}`, pa.length ? `output ${pa.join(' and ')}` : null],
+      ['Main speakers', 'above the stage']
+    ]));
+    sec.appendChild(chainList([
+      ['Main L/R', null],
+      [`Matrix 6: ${mtxName(6)}`, subs.length ? `output ${subs.join(' and ')}` : null],
+      ['Subwoofers', 'below the stage']
+    ]));
+    sec.appendChild(h('p', null, `The main mix feeds matrix ${f.mainToMatrix.join(', ')}. The FOH PA matrix is the main mix in stereo; the Subs matrix takes the same mix on its own output, so the sub level can be set separately from the mains without changing the mix. Both matrix faders sit at 0 dB, so the main fader controls the room.`));
+
+    sec.appendChild(h('h4', null, 'Step 3: the livestream matrix'));
+    const ins = f.matrixInserts[3] || '';
+    const insStep = V.state.waves
+      ? [['Insert out', 'AUX out 1–2 → USB card 1–2', 'patch'], ['SuperRack rack 1', rackName(1), 'patch'], ['Insert return', 'back into the matrix', 'patch']]
+      : [['Insert', ins.startsWith('FX') ? `X32 FX slot ${ins.slice(2, 3)}: ${FX[f.fx[ins.slice(2, 3)]] || f.fx[ins.slice(2, 3)]}` : ins]];
+    const streamOut = fohOutputsOf('matrix 3').concat(fohOutputsOf('matrix 4'));
+    sec.appendChild(chainList([
+      ['Subgroups', 'each at its own level']
+    ].concat([[`Matrix 3–4: ${mtxName(3)}`, null]], insStep, [['Stream', streamOut.length ? `output ${streamOut.join(' and ')}` : null]])));
+    const b = f.buses;
+    sec.appendChild(h('p', null, `The livestream does not take the main mix. It is rebuilt from the subgroups, so the stream gets its own balance: the room is loud with drums and amps the stream never hears, so the stream needs more of them. Room mics (bus 7–8, ${db(b[7].matrixSends[3])}) and the Misc bus (${db(b[9].matrixSends[3])}, an extra feed of the wireless mics) only go to the stream, never to the room. Vocals go in at ${db(b[6].matrixSends[3])} and Band at ${db(b[1].matrixSends[3])}.`));
+    sec.appendChild(h('p', 'mx-note', `Matrix 5 (${mtxName(5)}) gets sends too, but nothing listens to it on Sundays. Switch "FOH" above to compare the livestream insert with and without Waves.`));
+    return sec;
+  }
+  function monRoutingView() {
+    const wrap = h('div', 'mx-grid');
+    const m = monScene();
+    const intro = h('section', 'mx-card mx-wide');
+    intro.appendChild(h('h3', 'mx-title', 'How the monitor X32 is routed'));
+    intro.appendChild(h('p', null, 'The monitor X32 has no stage inputs of its own. Every channel arrives from the FOH X32 over one AES50 cable, after the FOH preamps, so gain is set once at FOH and both consoles share it. User In maps AES50-A 1–32 onto channels 1–32, except channel 7, which takes the FOH booth talkback on AES50-A 40.'));
+    intro.appendChild(h('p', null, 'Its buses are mixes, not subgroups. Each singer\'s in-ear is a bus that goes out to a wireless transmitter, the P16s get their own channels over Ultranet, and the wedge and visuals mixes go back over the same AES50 cable to come out of the FOH X32. There is no main mix or matrix in use here.'));
+    intro.appendChild(chainList([
+      ['Stage input', 'snake'], ['FOH preamp', 'gain and 48V'], ['AES50-A', 'to the snake room', 'patch'], ['Monitor User In', 'channels 1–32', 'patch'], ['Channel', 'gate, EQ, comp'], ['Mix bus', 'sends set per person'], ['Output', 'transmitter, P16 or back to FOH']
+    ]));
+    wrap.appendChild(intro);
+
+    const where = { 1: 'Red in-ear transmitter', 2: 'Green in-ear transmitter', 3: 'Blue in-ear transmitter', 4: 'Yellow in-ear transmitter', 5: 'Joji\'s in-ear transmitter', 9: 'Back to FOH output 1 → visuals P2', 10: 'Back to FOH output 2 → wedge L amp', 11: 'Back to FOH output 3 → wedge R amp', 12: 'Back to FOH output 4 (unused)' };
+    const outRows = [];
+    for (let o = 1; o <= 16; o++) {
+      const src = m.outputs[o];
+      const bm = /^bus (\d+)/.exec(src || '');
+      if (!bm || !MON_BUS[+bm[1]] || !where[o] && o > 12) continue;
+      outRows.push([`Output ${o}`, `Bus ${bm[1]}: ${MON_BUS[+bm[1]]}`, where[o] || 'Not connected']);
+    }
+    wrap.appendChild(table(`Mixes to outputs (${V.state.service})`, ['Output', 'Carries', 'Goes to'], outRows, r => /FOH/.test(r[2])));
+
+    const p16Rows = Object.entries(m.p16).map(([n, src]) => {
+      const [, kindOf, num] = /^(\w+) (\d+)$/.exec(src) || [];
+      return [`P16 ${n}`, kindOf === 'bus' ? `Bus ${num}: ${MON_BUS[+num] || m.buses[num]}` : `Channel ${num}: ${chName(+num)}`];
+    });
+    wrap.appendChild(table('P16 channels (Ultranet)', ['P16', 'Source'], p16Rows, r => r[1].startsWith('Bus')));
+
     const monRows = m.patch.userIn.map((code, i) => {
       const a = code - 32;
       return [`Ch ${i + 1}`, i + 1 === 7 ? 'Booth talkback' : label(i + 1), `${userInText(code)}: ${a >= 1 && a <= 48 ? fohAes50(a) : ''}`];
     });
     wrap.appendChild(table(`Monitor X32 User In (${V.state.service})`, ['Channel', 'Our name', 'Source'], monRows, (r, i) => i === 6 || /SuperRack/.test(r[2])));
-
-    const back = [['FOH output 1', 'Monitor X32 output 9: Monitor Mix bus', 'Visuals P2'], ['FOH output 2', 'Monitor X32 output 10: Floor L bus', 'Wedge L amp'], ['FOH output 3', 'Monitor X32 output 11: Floor R bus', 'Wedge R amp'], ['FOH output 4', 'Monitor X32 output 12', 'Not used']];
-    wrap.appendChild(table('Mixes coming back from the monitor X32 (FOH outputs 1–4 take AES50-A 9–12)', ['FOH output', 'Carries', 'Goes to'], back));
+    if (V.state.waves) wrap.appendChild(h('p', 'mx-note mx-wide', 'With Waves on, AES50-A 9–16 carry the SuperRack returns from the FOH card, so the singers hear the processed vocals too.'));
     return wrap;
+  }
+  function routingView() {
+    return desk === 'mon' ? monRoutingView() : fohRoutingView();
   }
 
   /* ---------- the whole view ---------- */
