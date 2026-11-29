@@ -171,7 +171,24 @@ svg.focus .node.lit { opacity: 1; }
 .mx-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 20px; margin-bottom: 14px; }
 .mx-heading h2 { font: 600 24px/1.15 'Space Grotesk', sans-serif; margin: 0 0 4px; letter-spacing: -.01em; }
 .mx-heading p { margin: 0; font-size: 13px; color: var(--muted); }
-.mx-controls { display: grid; gap: 6px; justify-items: start; }
+.mx-controls { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: flex-end; }
+.mx-dock { position: sticky; top: 0; z-index: 6; margin: 0 calc(-1 * max(2vw, 16px)) 14px calc(-1 * max(4vw, 16px)); padding: 10px max(2vw, 16px) 8px max(4vw, 16px); background: rgba(6, 10, 18, .94); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid transparent; display: grid; gap: 8px; }
+.mx-dock.stuck { border-bottom-color: var(--edge); box-shadow: 0 10px 24px rgba(0, 0, 0, .35); }
+.mx-dock .ctl { display: grid; gap: 3px; }
+.mx-dock .ctl .seg-label { font-size: 11px; letter-spacing: .04em; text-transform: uppercase; min-width: 0; }
+.mx-sel { display: none; background: var(--bg); color: var(--ink); border: 1px solid var(--edge); border-radius: 9px; padding: 6px 8px; min-height: 38px; font-size: 14px; width: 100%; }
+.mx-step { display: flex; align-items: center; gap: 8px; }
+.mx-step-btn { background: var(--surface); border: 1px solid var(--edge); color: var(--ink); border-radius: 8px; width: 34px; height: 32px; font-size: 18px; line-height: 1; cursor: pointer; }
+.mx-step-btn:hover { border-color: var(--mic); }
+.mx-step-name { font: 600 14px Inter, sans-serif; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mx-jump { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.mx-jump::-webkit-scrollbar { display: none; }
+.mx-jump[hidden] { display: none; }
+.mx-chip { flex: none; background: none; border: 1px solid var(--edge); border-radius: 999px; padding: 4px 11px; font-size: 12.5px; color: var(--muted); cursor: pointer; white-space: nowrap; }
+.mx-chip:hover { color: var(--ink); }
+.mx-chip.on { color: #04111a; background: var(--mic); border-color: var(--mic); }
+.mx-sentinel { height: 0; scroll-margin-top: 0; }
+.mx-grid > .mx-card { scroll-margin-top: calc(var(--mx-dock-h, 120px) + 12px); }
 .mx-picker { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 4px; margin-bottom: 14px; }
 .mx-ch { display: grid; gap: 1px; justify-items: center; padding: 6px 2px 5px; background: var(--surface); border: 1px solid var(--edge); border-radius: 8px; cursor: pointer; min-height: 44px; }
 .mx-ch b { font: 500 13px 'JetBrains Mono', monospace; }
@@ -242,7 +259,8 @@ h3.mx-title { margin-bottom: 8px; }
 .mx-table th { text-align: left; font-weight: 600; color: var(--muted); padding: 5px 8px; border-bottom: 1px solid var(--edge); }
 .mx-table td { padding: 4px 8px; border-bottom: 1px solid #142033; color: #d6dfeb; }
 .mx-table tr.hl td { background: #171433; color: var(--ink); }
-.mx-top + .seg { margin-bottom: 10px; }
+.mx-dock + .seg { margin-bottom: 10px; }
+.mx-top { margin-bottom: 8px; }
 .mx-picker.mx-picker-out { grid-template-columns: repeat(7, minmax(0, 1fr)); max-width: 760px; }
 .fdr-controls { align-items: center; margin-bottom: 12px; gap: 10px 20px; }
 .fdr-sof { display: flex; align-items: center; gap: 10px; }
@@ -264,6 +282,14 @@ button.fdr:focus-visible { outline: 2px solid var(--mic); outline-offset: 1px; }
 @media (max-width: 900px) {
   .mx-picker { grid-template-columns: repeat(8, minmax(0, 1fr)); }
   .mx-grid { grid-template-columns: minmax(0, 1fr); }
+  .mx-dock { margin: 0 -16px 12px; padding: 8px 16px; top: -16px; }
+  .mx-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 8px; }
+  .mx-dock .seg-box { display: none; }
+  .mx-dock .mx-sel { display: block; }
+  .mx-dock .ctl .seg-label { display: none; }
+  .mx-dock .mx-sel { min-height: 34px; padding: 4px 8px; font-size: 14px; }
+  .mx-dock { gap: 6px; }
+  .mx-chip { padding: 3px 10px; }
   .mx-bands { grid-template-columns: minmax(0, 1fr); }
   .mx-bar { grid-template-columns: 8em minmax(0, 1fr) 4.8em; }
 }
