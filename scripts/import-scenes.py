@@ -166,6 +166,16 @@ def fader_of(d, prefix):
     return {'on': mix[0] == 'ON', 'db': level(mix[1])}
 
 
+def matrix_pans(d, p):
+    """Pan of each matrix-pair send (stored on the odd matrix). In a linked matrix pair it decides left vs right."""
+    out = {}
+    for m in (1, 3, 5):
+        v = d.get(f'{p}/mix/{m:02d}')
+        if v and len(v) > 2:
+            out[m] = float(v[2])
+    return out
+
+
 def bus_strip(d, b):
     p = f'/bus/{b:02d}'
     mix = d[p + '/mix']
@@ -177,6 +187,7 @@ def bus_strip(d, b):
         'toMain': mix[2] == 'ON',
         'matrixSends': {m: level(d[f'{p}/mix/{m:02d}'][1]) for m in range(1, 7)
                         if d.get(f'{p}/mix/{m:02d}', ['OFF'])[0] == 'ON' and level(d[f'{p}/mix/{m:02d}'][1]) is not None},
+        'matrixPan': matrix_pans(d, p),
         **color(d, p),
     }
     if ins[0] == 'ON' and ins[2] != 'OFF':
@@ -198,6 +209,7 @@ def out_strip(d, p):
              if d.get(f'{p}/mix/{m:02d}', ['OFF'])[0] == 'ON' and level(d[f'{p}/mix/{m:02d}'][1]) is not None}
     if sends:
         strip['matrixSends'] = sends
+        strip['matrixPan'] = matrix_pans(d, p)
     if ins[0] == 'ON' and ins[2] != 'OFF':
         strip['insert'] = ins[2]
     return strip
@@ -279,6 +291,7 @@ def foh_scene(path):
         'patch': patch(d),
         'faders': faders(d, True),
         'busLink': linked_buses(d),
+        'mtxLink': [2 * i + 1 for i, on in enumerate(d['/config/mtxlink']) if on == 'ON'],
     }
 
 
