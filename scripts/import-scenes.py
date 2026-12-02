@@ -72,6 +72,12 @@ def out_source(n):
     return f'source {n}'
 
 
+def linked_buses(d):
+    """Odd bus numbers whose pair (n, n+1) is linked as a stereo bus. The even bus shares the odd one's sends."""
+    link = d['/config/buslink']
+    return [2 * i + 1 for i, on in enumerate(link) if on == 'ON']
+
+
 def bus_sends(d, prefix):
     """Buses a channel feeds, as {bus: dB} for sends and {bus: 'group'} for subgroup assignments."""
     link = d['/config/buslink']
@@ -160,6 +166,16 @@ def fader_of(d, prefix):
     return {'on': mix[0] == 'ON', 'db': level(mix[1])}
 
 
+def matrix_pans(d, p):
+    """Pan of each matrix-pair send (stored on the odd matrix). In a linked matrix pair it decides left vs right."""
+    out = {}
+    for m in (1, 3, 5):
+        v = d.get(f'{p}/mix/{m:02d}')
+        if v and len(v) > 2:
+            out[m] = float(v[2])
+    return out
+
+
 def bus_strip(d, b):
     p = f'/bus/{b:02d}'
     mix = d[p + '/mix']
@@ -171,6 +187,7 @@ def bus_strip(d, b):
         'toMain': mix[2] == 'ON',
         'matrixSends': {m: level(d[f'{p}/mix/{m:02d}'][1]) for m in range(1, 7)
                         if d.get(f'{p}/mix/{m:02d}', ['OFF'])[0] == 'ON' and level(d[f'{p}/mix/{m:02d}'][1]) is not None},
+        'matrixPan': matrix_pans(d, p),
         **color(d, p),
     }
     if ins[0] == 'ON' and ins[2] != 'OFF':
@@ -192,6 +209,7 @@ def out_strip(d, p):
              if d.get(f'{p}/mix/{m:02d}', ['OFF'])[0] == 'ON' and level(d[f'{p}/mix/{m:02d}'][1]) is not None}
     if sends:
         strip['matrixSends'] = sends
+        strip['matrixPan'] = matrix_pans(d, p)
     if ins[0] == 'ON' and ins[2] != 'OFF':
         strip['insert'] = ins[2]
     return strip
@@ -272,6 +290,8 @@ def foh_scene(path):
         'fx': {i: d.get(f'/fx/{i}', [''])[0] for i in range(1, 9)},
         'patch': patch(d),
         'faders': faders(d, True),
+        'busLink': linked_buses(d),
+        'mtxLink': [2 * i + 1 for i, on in enumerate(d['/config/mtxlink']) if on == 'ON'],
     }
 
 
@@ -288,7 +308,7 @@ def monitor_scene(path):
         chans[c] = ch
     bus_info = {b: {'name': buses[b], **bus_strip(d, b)} for b in range(1, 17)}
     return {'buses': buses, 'busStrips': bus_info, 'outputs': outs, 'p16': p16, 'channels': chans,
-            'patch': patch(d), 'faders': faders(d, True), 'dca': {i: d.get(f'/dca/{i}/config', [''])[0] for i in range(1, 9)}}
+            'patch': patch(d), 'faders': faders(d, True), 'busLink': linked_buses(d), 'dca': {i: d.get(f'/dca/{i}/config', [''])[0] for i in range(1, 9)}}
 
 
 # ---------- SuperRack Performer session (a SQLite file) ----------

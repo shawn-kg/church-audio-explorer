@@ -226,6 +226,27 @@ window.Mixer = (() => {
     return raw || 'Bus ' + b;
   }
   const busStrip = b => desk === 'foh' ? fohScene().buses[b] : monScene().busStrips[b];
+  // In a linked (stereo) bus pair the console keeps the sends on the odd bus; the even bus uses the same ones.
+  const sendBus = (b, sc = deskScene()) => b % 2 === 0 && (sc.busLink || []).includes(b - 1) ? b - 1 : b;
+  // FOH bus name with its side when it is half of a stereo pair: "Band L", "Band R".
+  function fohBusLabel(b) {
+    const f = fohScene(), link = f.busLink || [];
+    if (link.includes(b)) return `${FOH_BUS[b] || f.buses[b].name} L`;
+    if (b % 2 === 0 && link.includes(b - 1)) return `${FOH_BUS[b - 1] || f.buses[b].name} R`;
+    return FOH_BUS[b] || f.buses[b].name || 'Bus ' + b;
+  }
+  // Does a send from a strip reach matrix m? In a linked matrix pair the send's pan picks the side:
+  // hard left reaches only the odd matrix, hard right only the even one, centre reaches both.
+  function reachesMatrix(strip, m) {
+    const v = strip.matrixSends && strip.matrixSends[m];
+    if (v == null) return null;
+    const f = fohScene(), odd = m % 2 ? m : m - 1;
+    if (!(f.mtxLink || []).includes(odd)) return v;
+    const pan = (strip.matrixPan || {})[odd] || 0;
+    if (m === odd && pan >= 100) return null;
+    if (m !== odd && pan <= -100) return null;
+    return v;
+  }
 
   function card(title, station, cls) {
     const c = h('section', 'mx-card' + (cls ? ' ' + cls : ''));
@@ -362,7 +383,7 @@ window.Mixer = (() => {
   // A monitor X32 channel's sends to every mix, plus the P16 channel it sits on.
   function monitorSends(monCh) {
     const m = monScene();
-    const entries = Object.entries(MON_BUS).map(([b, name]) => [name, m.channels[monCh].sends[b]]);
+    const entries = Object.entries(MON_BUS).map(([b, name]) => [name, m.channels[monCh].sends[sendBus(+b, m)]]);
     const p16 = Object.entries(m.p16).filter(([, src]) => src === 'channel ' + monCh).map(([n]) => n);
     if (p16.length) entries.unshift([`P16 channel ${p16.join(', ')}`, 'own mix']);
     return bars(entries, 'Send levels on the monitor X32. Singers adjust their own in-ears from MX-Bus or MX-Q, so these move week to week.');
@@ -467,7 +488,9 @@ window.Mixer = (() => {
     const sc = deskScene();
     const outs = Object.entries(sc.outputs).filter(([, src]) => src === 'bus ' + b).map(([o]) => o);
     const p16 = desk === 'mon' ? Object.entries(sc.p16).filter(([, src]) => src === 'bus ' + b).map(([o]) => o) : [];
-    const mtx = Object.entries(st.matrixSends || {}).map(([m, v]) => `${(desk === 'foh' ? fohScene().matrices[m] : 'Matrix ' + m) || 'Matrix ' + m} ${db(v)}`);
+    const mtx = desk === 'foh'
+      ? Object.keys(st.matrixSends || {}).filter(m => reachesMatrix(st, +m) != null).map(m => `Matrix ${m} (${fohScene().matrices[m]}${(fohScene().mtxLink || []).includes(m % 2 ? +m : m - 1) ? (m % 2 ? ' L' : ' R') : ''}) ${db(st.matrixSends[m])}`)
+      : [];
     const fad = card('Fader and destinations', 'c-bus');
     const fr = h('div', 'mx-row');
     fr.appendChild(faderGraph(st.fader));
@@ -486,11 +509,13 @@ window.Mixer = (() => {
     // Who feeds this bus: the same thing "sends on fader" shows on the console.
     const feeds = [];
     for (let c = 1; c <= 32; c++) {
-      const v = sc.channels[c].sends[b];
+      const v = sc.channels[c].sends[sendBus(b, sc)];
       if (v != null) feeds.push([`${c} · ${chName(c)}`, v === 'group' ? 'assigned' : v]);
     }
     const who = card('What feeds this bus', 'c-bus', 'mx-wide');
-    who.appendChild(feeds.length ? bars(feeds, desk === 'mon' ? 'Channel send levels into this mix.' : null) : h('p', 'mx-note', 'No channels send to this bus directly.'));
+    const pair = (sc.busLink || []).includes(b) ? b + 1 : sendBus(b, sc) !== b ? b - 1 : null;
+    const pairNote = pair ? `Buses ${Math.min(b, pair)} and ${Math.max(b, pair)} are linked as a stereo pair: they share these sends, and each channel's pan decides how much goes left and right.` : null;
+    who.appendChild(feeds.length ? bars(feeds, [desk === 'mon' ? 'Channel send levels into this mix.' : '', pairNote || ''].join(' ').trim() || null) : h('p', 'mx-note', 'No channels send to this bus directly.'));
     wrap.appendChild(who);
     return wrap;
   }
@@ -564,20 +589,21 @@ window.Mixer = (() => {
 
     const feeds = [];
     if (m === 'main') {
-      [1, 3, 5, 6].forEach(b => f.buses[b].toMain && feeds.push([`Bus ${b}: ${FOH_BUS[b]}`, 'assigned']));
+      for (let b = 1; b <= 16; b++) if (f.buses[b].toMain) feeds.push([`Bus ${b}: ${fohBusLabel(b)}`, 'assigned']);
       for (let c = 1; c <= 32; c++) if (f.channels[c].toMain) feeds.push([`Ch ${c}: ${label(c)}`, 'direct']);
     } else {
-      const ms = f.mainStrip.matrixSends || {};
-      if (ms[m] != null) feeds.push(['Main L/R', ms[m]]);
+      const linked = (f.mtxLink || []).includes(m % 2 ? m : m - 1);
+      const mv = reachesMatrix(f.mainStrip, m);
+      if (mv != null) feeds.push([linked ? `Main ${m % 2 ? 'L' : 'R'}` : 'Main L/R (summed to mono)', mv]);
       for (let b = 1; b <= 16; b++) {
-        const v = f.buses[b].matrixSends && f.buses[b].matrixSends[m];
-        if (v == null) continue;
-        if (b % 2 === 0 && f.buses[b - 1].name === f.buses[b].name) continue;
-        feeds.push([`Bus ${b}: ${FOH_BUS[b] || f.buses[b].name}`, v]);
+        const v = reachesMatrix(f.buses[b], m);
+        if (v != null) feeds.push([`Bus ${b}: ${fohBusLabel(b)}`, v]);
       }
     }
     const who = card(m === 'main' ? 'What feeds the main bus' : 'What feeds this matrix', 'c-main', 'mx-wide');
-    who.appendChild(feeds.length ? bars(feeds, m === 'main' ? null : 'Send levels into this matrix. Linked bus pairs are shown once.') : h('p', 'mx-note', 'Nothing is sent here.'));
+    who.appendChild(feeds.length ? bars(feeds, m === 'main' ? null : ((f.mtxLink || []).includes(m % 2 ? m : m - 1)
+      ? `Send levels into this matrix. Matrices ${m % 2 ? m : m - 1}–${m % 2 ? m + 1 : m} are a linked stereo pair, so left buses go to the left matrix, right buses to the right, and mono buses to both.`
+      : 'Send levels into this matrix. It is mono, so the left and right halves of stereo buses both add into it.')) : h('p', 'mx-note', 'Nothing is sent here.'));
     wrap.appendChild(who);
     return wrap;
   }
@@ -637,7 +663,7 @@ window.Mixer = (() => {
       for (let c = from; c < from + 16; c++) {
         const f = F.ch[c];
         if (desk === 'mon' && sof) {
-          const v = sc.channels[c].sends[sof];
+          const v = sc.channels[c].sends[sendBus(sof, sc)];
           items.push({ num: c, name: chName(c), color: f.color, inverted: f.inverted, db: v == null ? null : v, on: v != null, offText: 'no send', open: openCh(c) });
         } else {
           items.push({ num: c, name: chName(c), color: f.color, inverted: f.inverted, db: f.db, on: f.on, open: openCh(c) });
@@ -848,6 +874,12 @@ window.Mixer = (() => {
     ].concat([[`Matrix 3–4: ${mtxName(3)}`, null]], insStep, [['Stream encoder', streamOut.length ? `from output ${streamOut.join(' and ')}` : null]])));
     const b = f.buses;
     sec.appendChild(h('p', null, `The livestream does not take the main mix. It is rebuilt from the subgroups, so the stream gets its own balance: the room is loud with drums and amps the stream never hears, so the stream needs more of them. Room mics (bus 7–8, ${db(b[7].matrixSends[3])}) and the Misc bus (${db(b[9].matrixSends[3])}, an extra feed of the wireless mics) only go to the stream, never to the room. Vocals go in at ${db(b[6].matrixSends[3])} and Band at ${db(b[1].matrixSends[3])}.`));
+    if ((f.mtxLink || []).includes(3)) {
+      const side = (m, test) => Object.keys(f.buses).map(Number).filter(n => reachesMatrix(f.buses[n], m) != null && test(n)).map(fohBusLabel);
+      const both = side(3, n => reachesMatrix(f.buses[n], 4) != null);
+      const leftOnly = side(3, n => reachesMatrix(f.buses[n], 4) == null);
+      sec.appendChild(h('p', null, `Matrices 3 and 4 are a linked stereo pair, so the stream is stereo. Each send's pan picks the side: ${leftOnly.join(', ')} go to matrix 3 only, their right halves to matrix 4 only, and ${both.join(', ')} are centred into both.`));
+    }
     sec.appendChild(h('p', 'mx-note', `Matrix 5 (${mtxName(5)}) gets sends too, but nothing listens to it on Sundays. Switch "FOH" above to compare the livestream insert with and without Waves.`));
     return sec;
   }
