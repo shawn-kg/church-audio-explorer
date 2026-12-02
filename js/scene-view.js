@@ -112,7 +112,10 @@ window.SceneView = (() => {
   /* ---------- who hears it on the monitor X32 ---------- */
   function monitorBlock(monCh) {
     const mon = S.monitor[state.service];
-    const sends = Object.entries(mon.channels[monCh].sends)
+    const raw = { ...mon.channels[monCh].sends };
+    // Linked (stereo) bus pairs keep their sends on the odd bus; show the even one too.
+    (mon.busLink || []).forEach(odd => { if (raw[odd] != null && raw[odd + 1] == null) raw[odd + 1] = raw[odd]; });
+    const sends = Object.entries(raw)
       .filter(([b, v]) => MON_BUS[b] && v >= -40)
       .sort((a, b) => b[1] - a[1]);
     const p16 = Object.entries(mon.p16).filter(([, src]) => src === 'channel ' + monCh).map(([n]) => n);

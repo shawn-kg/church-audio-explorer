@@ -226,6 +226,8 @@ window.Mixer = (() => {
     return raw || 'Bus ' + b;
   }
   const busStrip = b => desk === 'foh' ? fohScene().buses[b] : monScene().busStrips[b];
+  // In a linked (stereo) bus pair the console keeps the sends on the odd bus; the even bus uses the same ones.
+  const sendBus = (b, sc = deskScene()) => b % 2 === 0 && (sc.busLink || []).includes(b - 1) ? b - 1 : b;
 
   function card(title, station, cls) {
     const c = h('section', 'mx-card' + (cls ? ' ' + cls : ''));
@@ -362,7 +364,7 @@ window.Mixer = (() => {
   // A monitor X32 channel's sends to every mix, plus the P16 channel it sits on.
   function monitorSends(monCh) {
     const m = monScene();
-    const entries = Object.entries(MON_BUS).map(([b, name]) => [name, m.channels[monCh].sends[b]]);
+    const entries = Object.entries(MON_BUS).map(([b, name]) => [name, m.channels[monCh].sends[sendBus(+b, m)]]);
     const p16 = Object.entries(m.p16).filter(([, src]) => src === 'channel ' + monCh).map(([n]) => n);
     if (p16.length) entries.unshift([`P16 channel ${p16.join(', ')}`, 'own mix']);
     return bars(entries, 'Send levels on the monitor X32. Singers adjust their own in-ears from MX-Bus or MX-Q, so these move week to week.');
@@ -486,11 +488,13 @@ window.Mixer = (() => {
     // Who feeds this bus: the same thing "sends on fader" shows on the console.
     const feeds = [];
     for (let c = 1; c <= 32; c++) {
-      const v = sc.channels[c].sends[b];
+      const v = sc.channels[c].sends[sendBus(b, sc)];
       if (v != null) feeds.push([`${c} · ${chName(c)}`, v === 'group' ? 'assigned' : v]);
     }
     const who = card('What feeds this bus', 'c-bus', 'mx-wide');
-    who.appendChild(feeds.length ? bars(feeds, desk === 'mon' ? 'Channel send levels into this mix.' : null) : h('p', 'mx-note', 'No channels send to this bus directly.'));
+    const pair = (sc.busLink || []).includes(b) ? b + 1 : sendBus(b, sc) !== b ? b - 1 : null;
+    const pairNote = pair ? `Buses ${Math.min(b, pair)} and ${Math.max(b, pair)} are linked as a stereo pair: they share these sends, and each channel's pan decides how much goes left and right.` : null;
+    who.appendChild(feeds.length ? bars(feeds, [desk === 'mon' ? 'Channel send levels into this mix.' : '', pairNote || ''].join(' ').trim() || null) : h('p', 'mx-note', 'No channels send to this bus directly.'));
     wrap.appendChild(who);
     return wrap;
   }
@@ -637,7 +641,7 @@ window.Mixer = (() => {
       for (let c = from; c < from + 16; c++) {
         const f = F.ch[c];
         if (desk === 'mon' && sof) {
-          const v = sc.channels[c].sends[sof];
+          const v = sc.channels[c].sends[sendBus(sof, sc)];
           items.push({ num: c, name: chName(c), color: f.color, inverted: f.inverted, db: v == null ? null : v, on: v != null, offText: 'no send', open: openCh(c) });
         } else {
           items.push({ num: c, name: chName(c), color: f.color, inverted: f.inverted, db: f.db, on: f.on, open: openCh(c) });

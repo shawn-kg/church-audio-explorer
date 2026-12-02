@@ -72,6 +72,12 @@ def out_source(n):
     return f'source {n}'
 
 
+def linked_buses(d):
+    """Odd bus numbers whose pair (n, n+1) is linked as a stereo bus. The even bus shares the odd one's sends."""
+    link = d['/config/buslink']
+    return [2 * i + 1 for i, on in enumerate(link) if on == 'ON']
+
+
 def bus_sends(d, prefix):
     """Buses a channel feeds, as {bus: dB} for sends and {bus: 'group'} for subgroup assignments."""
     link = d['/config/buslink']
@@ -272,6 +278,7 @@ def foh_scene(path):
         'fx': {i: d.get(f'/fx/{i}', [''])[0] for i in range(1, 9)},
         'patch': patch(d),
         'faders': faders(d, True),
+        'busLink': linked_buses(d),
     }
 
 
@@ -288,7 +295,7 @@ def monitor_scene(path):
         chans[c] = ch
     bus_info = {b: {'name': buses[b], **bus_strip(d, b)} for b in range(1, 17)}
     return {'buses': buses, 'busStrips': bus_info, 'outputs': outs, 'p16': p16, 'channels': chans,
-            'patch': patch(d), 'faders': faders(d, True), 'dca': {i: d.get(f'/dca/{i}/config', [''])[0] for i in range(1, 9)}}
+            'patch': patch(d), 'faders': faders(d, True), 'busLink': linked_buses(d), 'dca': {i: d.get(f'/dca/{i}/config', [''])[0] for i in range(1, 9)}}
 
 
 # ---------- SuperRack Performer session (a SQLite file) ----------
