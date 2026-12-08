@@ -429,7 +429,7 @@ window.Guide = (() => {
     el.replaceChildren();
     el.appendChild(h('p', 'gear', 'Quick reference'));
     el.appendChild(h('h2', null, 'Running sound'));
-    el.appendChild(h('p', null, 'One person runs FOH and monitors. The iPad in the booth controls the monitor X32 through Mixing Station.'));
+    el.appendChild(h('p', null, 'One person runs FOH and monitors. The iPad in the booth controls the monitor X32 through Mixing Station. After power-on, give the iPad and Stream Deck 1–2 minutes to find the monitor X32.'));
     el.appendChild(h('h3', null, 'Stream Deck buttons'));
     const dl = h('dl', 'g-deck');
     DECK.forEach(([k, v]) => { const dt = h('dt'); dt.appendChild(h('kbd', 'deck', k)); dl.appendChild(dt); dl.appendChild(h('dd', null, v)); });

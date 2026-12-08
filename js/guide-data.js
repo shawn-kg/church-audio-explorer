@@ -24,16 +24,16 @@ window.GUIDE = {
           steps: [
             { t: 'Log in to the audio computer. Ask the audio lead for the password.', show: { stop: 'mac' } },
             { t: 'Wi-Fi is VoxNet2.4GHz (the monitor mixer network). The FOH X32 connects by Ethernet.', show: { stop: 'router' } },
-            { t: 'Open Companion from the desktop. The Stream Deck buttons light up.' },
+            { t: 'Companion opens by itself about 30 seconds after the FOH X32 turns on, and the Stream Deck buttons light up. If it doesn\'t, open it from the desktop.' },
             { t: 'Open SuperRack Performer from the dock, even if you are not planning to use Waves.', why: 'It takes a moment to load. Having it open means Waves is one button away if you need it.', show: { stop: 'mac' } },
-            { t: 'iPad on, same Wi-Fi (VoxNet2.4GHz). Open Mixing Station and tap Search/Connect to reach the monitor X32.', why: 'The monitor X32 lives in the snake room. The iPad is how you change monitors from the booth.', show: { stop: 'monMixer' } }
+            { t: 'iPad on, same Wi-Fi (VoxNet2.4GHz). Open Mixing Station and tap Search/Connect to reach the monitor X32. It can take 1–2 minutes after power-on to show up.', why: 'The monitor X32 lives in the snake room. The iPad is how you change monitors from the booth.', show: { stop: 'monMixer' } }
           ]
         },
         {
           title: 'Load the scenes',
           steps: [
             { t: 'Press [[Load Sunday Scene]] and check it loaded on the FOH X32.', show: { stop: 'x32' } },
-            { t: 'Load the ears for the set: [[Load English Ears]] or [[Load Malayalam Ears]].', why: 'Ears scenes hold each singer\'s in-ear mix on the monitor X32. Practice always uses English Ears.', show: { stop: 'monMixer' } },
+            { t: 'Load the ears for the set: [[Load English Ears]] or [[Load Malayalam Ears]]. The Stream Deck also takes 1–2 minutes after power-on to find the monitor X32: if nothing changes, wait and press again.', why: 'Ears scenes hold each singer\'s in-ear mix on the monitor X32. Practice always uses English Ears.', show: { stop: 'monMixer' } },
             { t: 'Check matrix and main routing and mutes, then set the main fader to 0.', show: { mtx: 'main' } }
           ]
         }
@@ -320,6 +320,7 @@ window.GUIDE = {
         ['Pack cutting out or quiet', 'Battery low? Interference on the channel?', 'Swap to a charged pack; move the transmitter and receiver to a new channel.', { stop: 'xvive' }],
         ['One instrument missing', 'Channel send to that bus muted?', 'Raise the channel\'s send to the mix.', { stop: 'monMixer' }],
         ['Whole mix silent', 'Wrong ears scene? Bus muted?', 'Load the right ears scene; unmute the bus master.', { stop: 'monMixer' }],
+        ['iPad or Stream Deck can\'t reach the monitor X32', 'Powered on less than 2 minutes ago? On VoxNet2.4GHz?', 'Give it 1–2 minutes after power-on, check the Wi-Fi, then search again in Mixing Station or press the ears button again.', { stop: 'monMixer' }],
         ['One P16 silent', 'Headphone volume? Right preset?', 'Turn up the P16, load the right preset.', { stop: 'p16d' }],
         ['P16 no link light', 'Ethernet seated? Right port? Power?', 'Reseat the Ethercon, check the chain from the distro.', { stop: 'p16d' }],
         ['Several P16s down', 'Distro powered? Ultranet cable in?', 'Power-cycle the distro, reseat the feed cable.', { stop: 'p16d' }],
