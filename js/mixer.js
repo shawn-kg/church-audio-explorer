@@ -986,20 +986,41 @@ window.Mixer = (() => {
       const full = (t.firstChild && t.firstChild.textContent || t.textContent).trim();
       const hit = SHORT.find(([re]) => re.test(full));
       const b = h('button', 'mx-chip', hit ? hit[1] : full);
-      b.addEventListener('click', () => card.scrollIntoView({ block: 'start', behavior: 'smooth' }));
+      b.addEventListener('click', () => { pinned = card; card.scrollIntoView({ block: 'start', behavior: 'smooth' }); track(); });
       row.appendChild(b);
       jumps.push([b, card]);
     });
     row.hidden = jumps.length < 3;
     track();
   }
+  // Which section chip is lit. A tapped chip stays lit until the person scrolls themselves, and at the
+  // bottom of the page the last visible section wins, because the last few can never reach the top.
+  let pinned = null;
+  function scrollerOf(el) {
+    const v = el.closest('#consoleView, #guideView');
+    return v && getComputedStyle(v).overflowY !== 'visible' && v.scrollHeight > v.clientHeight + 1 ? v : document.scrollingElement;
+  }
+  function activeJump(list, barBottom) {
+    if (pinned) { const hit = list.find(([, c]) => c === pinned); if (hit) return hit[0]; pinned = null; }
+    let active = null;
+    list.forEach(([b, card]) => { if (card.getBoundingClientRect().top <= barBottom + 40) active = b; });
+    const sc = scrollerOf(root);
+    const page = sc === document.scrollingElement;
+    const atBottom = page ? innerHeight + scrollY >= sc.scrollHeight - 4 : sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 4;
+    if (atBottom) {
+      const viewBottom = page ? innerHeight : sc.getBoundingClientRect().bottom;
+      list.forEach(([b, card]) => { if (card.getBoundingClientRect().top < viewBottom - 40) active = b; });
+    }
+    return active || (list[0] && list[0][0]);
+  }
+  ['wheel', 'touchstart', 'keydown'].forEach(t => document.addEventListener(t, e => {
+    if (pinned && !(e.target.closest && e.target.closest('.mx-chip'))) { pinned = null; requestAnimationFrame(track); }
+  }, { capture: true, passive: true }));
   function track() {
     if (!bar || !root.isConnected || root.offsetParent === null) return;
     const barRect = bar.getBoundingClientRect();
     bar.classList.toggle('stuck', sentinel.getBoundingClientRect().top < barRect.top - 1);
-    let active = null;
-    jumps.forEach(([b, card]) => { if (card.getBoundingClientRect().top <= barRect.bottom + 40) active = b; });
-    if (!active && jumps.length) active = jumps[0][0];
+    const active = activeJump(jumps, barRect.bottom);
     jumps.forEach(([b]) => b.classList.toggle('on', b === active));
     if (active && active.dataset.was !== '1') {
       jumps.forEach(([b]) => { b.dataset.was = ''; });
