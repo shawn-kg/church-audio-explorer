@@ -47,6 +47,7 @@ window.GUIDE = {
           title: 'Quick start',
           steps: [
             { t: 'Do Set up first, with [[Load English Ears]].', go: 'setup' },
+            { t: 'Hand out the vocal mics (Red, Green, Blue, Yellow) from their stand in the side space. Each one should show signal on its receiver in the snake room.', show: { stop: 'receivers' } },
             { t: 'Line check one input at a time: vocals, then keys, guitar and bass DIs, then drums.' },
             { t: 'Name the vocalists on the console (Setup → Name/Icon). Rename Aux Keys and Electric too: who plays them changes week to week.' },
             { t: 'Set gain before touching faders. Using talkback, ask each person to play or sing their loudest.', show: { ch: 13 } },
@@ -83,6 +84,7 @@ window.GUIDE = {
             { t: 'Mute every channel. Leave the DCAs unmuted.', why: 'During the service you work with the DCAs, so they stay live. Channel mutes are what keep stage noise out until the service starts.' },
             { t: 'Press [[Save Sunday Scene]], then [[Save English Ears]].', why: 'Saves the band\'s monitor changes so Sunday starts where practice ended.' },
             { t: 'Return faders to their safe start positions.' },
+            { t: 'Vocal mics back on their stand in the side space.', show: { stop: 'red' } },
             { t: 'Charge the wireless packs or swap batteries.', show: { stop: 'wireless' } },
             { t: 'Write down what worked and what didn\'t for Sunday.', go: 'notes' },
             { t: 'Power off.', go: 'off' }
@@ -102,6 +104,7 @@ window.GUIDE = {
             { t: 'Using Waves? Press [[Waves]] and check every signal still comes through.', show: { stop: 'mac' } },
             { t: 'Ask visuals to play Spotify on their computer, then press [[Unmute Spotify]] and check you hear it.', why: 'Spotify plays on the visuals computer and reaches the X32 on Aux In 5–6. The Stream Deck buttons only mute and unmute that aux on the X32; they don\'t start or stop Spotify.', show: { stop: 'visualsP2' } },
             { t: 'Wireless: fresh batteries, signal on mics 1–3, no dropouts, the right mic to the right person.', show: { stop: 'receivers' } },
+            { t: 'Vocal mics (Red, Green, Blue, Yellow): charged, signal on their receivers, the right color to the right singer.', show: { stop: 'receivers' } },
             { t: 'Pastor mic (Wireless 1, purple tape): clear t, s and k without harshness, steady level.', show: { ch: 8 } },
             { t: 'Pray with the team!' }
           ]
@@ -242,6 +245,7 @@ window.GUIDE = {
             { t: 'Press [[Mute Spotify]].' },
             { t: 'Press [[Save Sunday Scene]].' },
             { t: 'Wireless batteries back in the charger. Wipe down the handhelds.', show: { stop: 'wireless' } },
+            { t: 'Vocal mics back on their stand in the side space.', show: { stop: 'red' } },
             { t: 'Note anything to fix, then power off.', go: 'notes', go2: 'off' }
           ]
         }
@@ -285,7 +289,11 @@ window.GUIDE = {
     ['Wireless 1', 'Ch 8', 'Purple tape', 'Pastor'],
     ['Wireless 2', 'Ch 9', 'White tape', ''],
     ['Wireless 3', 'Ch 10', 'Gray tape', ''],
-    ['Wireless 4', 'Ch 11', '', 'Not working']
+    ['Wireless 4', 'Ch 11', '', 'Not working'],
+    ['Red vocal', 'Ch 13', '', 'Shure SLXD+'],
+    ['Green vocal', 'Ch 14', '', 'Shure SLXD+'],
+    ['Blue vocal', 'Ch 15', '', 'Shure SLXD+'],
+    ['Yellow vocal', 'Ch 16', '', 'Shure SLXD+']
   ],
 
   trouble: [
@@ -301,6 +309,7 @@ window.GUIDE = {
       title: 'Wireless mics',
       rows: [
         ['One mic not working', 'Battery? Mute switch? Channel muted? Receiver showing signal?', 'Swap the battery, unmute, check the receiver and channel.', { stop: 'receivers' }],
+        ['A vocal mic not working', 'Switched on? Charged? Its receiver in the snake room showing signal?', 'Charge or swap its batteries; check it is paired with the receiver of the same color.', { stop: 'receivers' }],
         ['Dropouts', 'Low battery? Antennas? Body blocking the pack?', 'Fresh battery, move the antenna, keep a clear line of sight.', { stop: 'receivers' }],
         ['Pops and handling noise', 'Low cut on? Gain too high?', 'Turn on the low cut, lower gain a little, add gentle compression.', { ch: 8 }]
       ]
