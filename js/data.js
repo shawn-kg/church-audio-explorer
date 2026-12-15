@@ -42,8 +42,7 @@ const VOCAL = (name, ch, who) => ({
   what: 'A wireless handheld vocal mic. A transmitter in the handle sends the singer\'s voice by digital radio to a matching receiver in the snake room.',
   flow: 'The receiver turns the radio signal back into an ordinary mic-level signal on an XLR, so from there on it is handled like any wired mic: the preamp at the FOH X32 adds most of the gain.',
   ours: `Ch ${ch}, the ${who} vocal. It lives on a mic stand in the side space with the Xvive transmitters, and its receiver is in the snake room. The singer hears their mix through an Xvive in-ear pack, controlled from MX-Bus or MX-Q on their phone.`,
-  wrong: 'Silent channel: check the mic is switched on with charged batteries, and that its receiver in the snake room shows signal. Dropouts happen when a body or wall blocks the radio path. Cupping the grille makes it boomy and more likely to feed back.',
-  confirm: ['Which main snake inputs the four SLXD+ receivers use (shown as 13 to 16, the same channels as before).']
+  wrong: 'Silent channel: check the mic is switched on with charged batteries, and that its receiver in the snake room shows signal. Dropouts happen when a body or wall blocks the radio path. Cupping the grille makes it boomy and more likely to feed back.'
 });
 
 window.STOPS = {
