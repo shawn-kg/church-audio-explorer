@@ -37,12 +37,12 @@ window.LANDMARKS = [
   { id: 'pulpit', label: 'Pulpit', x: 395, y: 368, w: 50, h: 30 }
 ];
 
-const VOCAL = (name, ch, sub, who) => ({
-  label: name, ch: [ch], gear: 'Shure SM58', signal: 'mic', kind: 'source',
-  what: 'A dynamic, cardioid handheld mic. It turns the singer\'s voice into a small electrical signal and mostly ignores sound arriving from behind it.',
-  flow: 'The mic puts out mic level, a few thousandths of a volt, balanced on an XLR cable. That is far too quiet to use directly, so the preamp at the FOH X32 adds most of the gain. Dynamic mics need no phantom power.',
-  ours: `Ch ${ch}, the ${who} vocal position. It plugs into the ${sub}. The singer hears their mix through an Xvive in-ear pack, controlled from MX-Bus or MX-Q on their phone.`,
-  wrong: 'Cupping the grille makes a 58 boomy and much more likely to feed back. If the channel is silent, swap in a known-good cable, then try another sub snake input to find which part failed.'
+const VOCAL = (name, ch, who) => ({
+  label: name, ch: [ch], gear: 'Shure SLXD+ wireless handheld', signal: 'wireless', kind: 'source',
+  what: 'A wireless handheld vocal mic. A transmitter in the handle sends the singer\'s voice by digital radio to a matching receiver in the snake room.',
+  flow: 'The receiver turns the radio signal back into an ordinary mic-level signal on an XLR, so from there on it is handled like any wired mic: the preamp at the FOH X32 adds most of the gain.',
+  ours: `Ch ${ch}, the ${who} vocal. It lives on a mic stand in the side space with the Xvive transmitters, and its receiver is in the snake room. The singer hears their mix through an Xvive in-ear pack, controlled from MX-Bus or MX-Q on their phone.`,
+  wrong: 'Silent channel: check the mic is switched on with charged batteries, and that its receiver in the snake room shows signal. Dropouts happen when a body or wall blocks the radio path. Cupping the grille makes it boomy and more likely to feed back.'
 });
 
 window.STOPS = {
@@ -93,13 +93,13 @@ window.STOPS = {
     wrong: 'If one is an active DI and its battery dies, that side goes silent. Phantom power on the channel can also run it.',
     confirm: ['Behringer model (for example DI100 active or DI400P passive).']
   },
-  red: Object.assign(VOCAL('Red', 13, 'left sub snake', 'red'), { x: 215, y: 300 }),
-  green: Object.assign(VOCAL('Green', 14, 'left sub snake', 'green'), { x: 335, y: 300 }),
+  red: Object.assign(VOCAL('Red', 13, 'red'), { x: 215, y: 300 }),
+  green: Object.assign(VOCAL('Green', 14, 'green'), { x: 335, y: 300 }),
   leftSub: {
     label: 'Left sub snake', x: 325, y: 75, gear: '8-channel sub snake', signal: 'mic', kind: 'snake',
     what: 'A small box with eight XLR inputs, joined into one multicore cable.',
     flow: 'Each input stays a separate balanced mic-level signal; the multicore just bundles them. That saves running eight long cables across the stage.',
-    ours: 'It sits at the back of the stage, between the keys and the electric, and runs to the main snake in the snake room. Inputs: 1 Electric L (ch 19), 2 Electric R (ch 20), 3 Keys L (ch 17), 4 Keys R (ch 18), 5 Aux keys L (ch 21), 6 Aux keys R (ch 22), 7 Red vocal (ch 13), 8 Green vocal (ch 14).',
+    ours: 'It sits at the back of the stage, between the keys and the electric, and runs to the main snake in the snake room. Inputs: 1 Electric L (ch 19), 2 Electric R (ch 20), 3 Keys L (ch 17), 4 Keys R (ch 18), 5 Aux keys L (ch 21), 6 Aux keys R (ch 22). Inputs 7 and 8 used to take the red and green vocals and are free now that the vocal mics are wireless.',
     wrong: 'A dead channel that works when moved to another input points to a bad sub snake input. Keep the multicore out of walkways.'
   },
 
@@ -154,14 +154,14 @@ window.STOPS = {
     ours: 'Ch 12, at the front of the stage, through Joji\'s own interface. Its cable runs around the edge of the stage to the right sub snake. He has his own in-ear mix (Joji Bus on the monitor X32).',
     wrong: 'Silent: check that his interface is on and its output is up before touching the X32. Because the KSM9 is more sensitive than a 58, it can feed back sooner in a wedge.'
   },
-  blue: Object.assign(VOCAL('Blue', 15, 'right sub snake', 'blue'), { x: 565, y: 300 }),
-  yellow: Object.assign(VOCAL('Yellow', 16, 'right sub snake', 'yellow'), { x: 648, y: 300 }),
+  blue: Object.assign(VOCAL('Blue', 15, 'blue'), { x: 565, y: 300 }),
+  yellow: Object.assign(VOCAL('Yellow', 16, 'yellow'), { x: 648, y: 300 }),
   rightSub: {
     label: 'Right sub snake', x: 565, y: 75, gear: '8-channel sub snake', signal: 'mic', kind: 'snake',
     what: 'The second 8-input sub snake, on the right of the stage.',
     flow: 'Bundles eight balanced mic-level signals into one multicore that runs to the snake room.',
-    ours: 'It sits at the back of the stage, between the electric and the bass. Inputs: 1 Main talkback (ch 1), 2 Band talkback (ch 2), 3 Yellow vocal (ch 16), 4 Blue vocal (ch 15), 5 Joji (ch 12), 6 Malayalam keys L (ch 31), 7 Malayalam keys R (ch 32), 8 Bass (ch 23).',
-    wrong: 'Same as the left sub snake: if a source works on another input, the input is bad. Note that yellow (3) comes before blue (4) here.'
+    ours: 'It sits at the back of the stage, between the electric and the bass. Inputs: 1 Main talkback (ch 1), 2 Band talkback (ch 2), 5 Joji (ch 12), 6 Malayalam keys L (ch 31), 7 Malayalam keys R (ch 32), 8 Bass (ch 23). Inputs 3 and 4 used to take the yellow and blue vocals and are free now that the vocal mics are wireless.',
+    wrong: 'Same as the left sub snake: if a source works on another input, the input is bad.'
   },
 
   /* ---------- Front of house (the congregation side) ---------- */
@@ -253,17 +253,17 @@ window.STOPS = {
 
   /* ---------- Snake room ---------- */
   receivers: {
-    label: 'Receivers', x: 912, y: 182, ch: [8, 9, 10, 11], gear: 'Wireless receivers', signal: 'mic', kind: 'hub',
-    what: 'The receivers for the four wireless speaking mics.',
+    label: 'Receivers', x: 912, y: 182, ch: [8, 9, 10, 11, 13, 14, 15, 16], gear: 'Wireless receivers', signal: 'mic', kind: 'hub',
+    what: 'The receivers for all eight wireless mics: the four speaking mics (Wireless 1–4) and the four Shure SLXD+ vocal mics (Red, Green, Blue, Yellow).',
     flow: 'Each one picks up its transmitter by radio and puts out an ordinary XLR signal.',
-    ours: 'Four receivers in the snake room, just to the left of the main snake, plugged directly into it for channels 8 to 11.',
+    ours: 'In the snake room, just to the left of the main snake. The four speaking-mic receivers plug into it for channels 8 to 11, and the four SLXD+ vocal receivers for channels 13 to 16.',
     wrong: 'Check the receiver\'s signal (RF) and audio (AF) meters: no RF means the mic is off or out of range.'
   },
   mainSnake: {
     label: 'Main snake', x: 980, y: 195, gear: 'Analog multicore', signal: 'mic', kind: 'hub',
     what: 'The main analog snake: one thick multicore cable carrying every stage input to the FOH booth.',
     flow: 'Each channel stays a separate balanced mic-level signal all the way to the X32\'s preamps. Nothing is converted to digital until it reaches FOH.',
-    ours: 'It sits below the monitor mixer in the snake room. The three sub snakes plug in here, along with the room mics, drum talkback, SPD, and wireless receivers. Most snake channels match the X32 channel numbers.',
+    ours: 'It sits below the monitor mixer in the snake room. The three sub snakes plug in here, along with the room mics, drum talkback, SPD, and the wireless receivers. Most snake channels match the X32 channel numbers.',
     wrong: 'A channel dead on every source points to the snake channel or its connector. The snake carries tiny signals a long way, so keep connectors clean and dry.',
     confirm: ['Total channel count, and whether it has returns back to the stage.']
   },
@@ -409,15 +409,11 @@ window.WIRES = [
   // into the left sub snake (back of stage, between keys and electric)
   ['diKeys', 'leftSub', 'mic'], ['diElec', 'leftSub', 'mic'],
   ['diAux', 'leftSub', 'mic', [[124, 190], [124, 47], [325, 47]]],
-  ['red', 'leftSub', 'mic', [[310, 300], [310, 75]]],
-  ['green', 'leftSub', 'mic', [[318, 300], [318, 75]]],
   // into the right sub snake (back of stage, between electric and bass)
   ['diBass', 'rightSub', 'mic'], ['tbMain', 'rightSub', 'mic'],
   ['diMal', 'rightSub', 'mic', [[774, 215], [774, 61], [570, 61]]],
   ['tbBand', 'rightSub', 'mic', [[260, 150], [260, 58], [555, 58]]],
   ['joji', 'rightSub', 'mic', [[480, 400], [770, 400], [770, 58], [565, 58]]],
-  ['blue', 'rightSub', 'mic'],
-  ['yellow', 'rightSub', 'mic', [[648, 280], [580, 280], [580, 75]]],
   // drum cage
   ['kit', 'drumSub', 'mic'], ['diClick', 'drumSub', 'mic'],
   // runs to the main snake
@@ -429,6 +425,9 @@ window.WIRES = [
   ['drumSub', 'mainSnake', 'mic', [[1070, 195]]],
   ['diSpd', 'mainSnake', 'mic', [[825, 350], [825, 195]]],
   ['wireless', 'receivers', 'wireless'], ['receivers', 'mainSnake', 'mic'],
+  // the four vocal mics are wireless too (Shure SLXD+), with their receivers in the snake room
+  ['red', 'receivers', 'wireless'], ['green', 'receivers', 'wireless'],
+  ['blue', 'receivers', 'wireless'], ['yellow', 'receivers', 'wireless'],
   // to FOH, back of the room left of center
   ['mainSnake', 'x32', 'mic', [[980, 222], [1112, 222], [1112, 585], [230, 585], [230, 610]]],
   ['fohTB', 'x32', 'mic', [[300, 640], [230, 640]]],
@@ -500,8 +499,8 @@ window.SENDS = {
 
 /* Guided tours: an ordered list of stops. */
 window.TOURS = [
-  { id: 'vocal', name: 'A vocal to the room', stops: ['red', 'leftSub', 'mainSnake', 'x32', 'amps', 'mainL'] },
-  { id: 'ears', name: 'A singer\'s in-ear mix', stops: ['green', 'leftSub', 'mainSnake', 'x32', 'monMixer', 'xvive', 'green'] },
+  { id: 'vocal', name: 'A vocal to the room', stops: ['red', 'receivers', 'mainSnake', 'x32', 'amps', 'mainL'] },
+  { id: 'ears', name: 'A singer\'s in-ear mix', stops: ['green', 'receivers', 'mainSnake', 'x32', 'monMixer', 'xvive', 'green'] },
   { id: 'waves', name: 'Out to Waves and back', stops: ['joji', 'rightSub', 'mainSnake', 'x32', 'mac'] },
   { id: 'keys', name: 'Keys through a DI', stops: ['keys', 'diKeys', 'leftSub', 'mainSnake', 'x32', 'stream'] },
   { id: 'bass', name: 'Bass to the bassist\'s P16', stops: ['bass', 'diBass', 'rightSub', 'mainSnake', 'x32', 'monMixer', 'p16d', 'p16Bass'] },
